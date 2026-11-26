@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CampusFind.Core</RootNamespace>
+    <Description>CampusFind domain layer: entities, enums, read models and service contracts.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ApplicationUser extends IdentityUser and IImageStorageService uses IFormFile,
+         so the core layer references the ASP.NET Core shared framework. -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+</Project>
