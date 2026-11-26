@@ -10,11 +10,60 @@ namespace CampusFind.Infrastructure.Identity;
 /// Idempotent development seed data: roles, the admin account, sample students,
 /// default categories, sample item reports, sample ownership claims and sample
 /// notifications. Running the application multiple times never creates duplicates.
+/// When the database still holds demo rows from an older seed version (for example
+/// English sample data), the stale demo rows are replaced with the current ones.
 /// </summary>
 public static class DbSeeder
 {
     public const string AdminRole = "Admin";
     public const string StudentRole = "Student";
+
+    /// <summary>Emails of every account created by this seeder.</summary>
+    private static readonly string[] SeedEmails =
+    {
+        "admin@campusfind.local",
+        "john@campusfind.local",
+        "sarah@campusfind.local",
+        "alex@campusfind.local",
+        "emma@campusfind.local",
+        "david@campusfind.local"
+    };
+
+    /// <summary>Titles of the sample items; used to recognize the current seed data.</summary>
+    private static readonly string[] SampleItemTitles =
+    {
+        "کوله‌پشتی آبی جنسپورت",
+        "کیف پول چرم مشکی",
+        "گوشی آیفون ۱۳ با قاب آبی",
+        "کارت دانشجویی",
+        "کلید خودرو با ریموت تویوتا",
+        "هدفون سونی WH-1000XM4",
+        "کتاب حسابان (ویرایش هشتم استوارت)",
+        "کاپشن پافر نورت‌فیس",
+        "محفظه شارژ ایرپاد پرو",
+        "عینک طبی با قاب مشکی",
+        "چتر سرمه‌ای بزرگ",
+        "شارژر مک‌بوک پرو",
+        "قوطی آب استیل خاکستری",
+        "ماشین‌حساب گرافیکی TI-84",
+        "کتابخوان کیندل پیپروایت",
+        "دفتر آزمایشگاه سبز",
+        "ساعت مچی نقره‌ای کاسیو",
+        "ست نقشه‌کشی مهندسی"
+    };
+
+    private static readonly (string Name, string Description)[] DefaultCategories =
+    {
+        ("الکترونیک", "گوشی، لپ‌تاپ، هدفون، شارژر و سایر تجهیزات الکترونیکی."),
+        ("مدارک و کارت‌ها", "کارت دانشجویی، گواهینامه، دفاتر و مدارک شخصی."),
+        ("کیف و کوله", "کوله‌پشتی، کیف دستی، چمدان و سایر کیف‌ها."),
+        ("پوشاک", "کاپشن، شال، دستکش و سایر لباس‌ها."),
+        ("لوازم جانبی", "کیف پول، ساعت، عینک، زیورآلات و وسایل مشابه."),
+        ("کتاب و لوازم‌تحریر", "کتاب درسی، دفتر، خودکار و لوازم تحریر."),
+        ("کلیدها", "کلید منزل، کلید خودرو و آویزهای کلید."),
+        ("وسایل شخصی", "چتر، قوطی آب و سایر وسایل روزمره شخصی."),
+        ("متفرقه", "هر چیزی که در دسته‌بندی‌های دیگر قرار نمی‌گیرد.")
+    };
 
     public static async Task SeedAsync(
         ApplicationDbContext db,
@@ -108,23 +157,10 @@ public static class DbSeeder
 
     private static async Task<Dictionary<string, ItemCategory>> EnsureCategoriesAsync(ApplicationDbContext db)
     {
-        var defaults = new (string Name, string Description)[]
-        {
-            ("الکترونیک", "گوشی، لپ‌تاپ، هدفون، شارژر و سایر تجهیزات الکترونیکی."),
-            ("مدارک و کارت‌ها", "کارت دانشجویی، گواهینامه، دفاتر و مدارک شخصی."),
-            ("کیف و کوله", "کوله‌پشتی، کیف دستی، چمدان و سایر کیف‌ها."),
-            ("پوشاک", "کاپشن، شال، دستکش و سایر لباس‌ها."),
-            ("لوازم جانبی", "کیف پول، ساعت، عینک، زیورآلات و وسایل مشابه."),
-            ("کتاب و لوازم‌تحریر", "کتاب درسی، دفتر، خودکار و لوازم تحریر."),
-            ("کلیدها", "کلید منزل، کلید خودرو و آویزهای کلید."),
-            ("وسایل شخصی", "چتر، قوطی آب و سایر وسایل روزمره شخصی."),
-            ("متفرقه", "هر چیزی که در دسته‌بندی‌های دیگر قرار نمی‌گیرد.")
-        };
-
         var existing = await db.Categories.ToListAsync();
         var map = existing.ToDictionary(c => c.Name, StringComparer.OrdinalIgnoreCase);
 
-        foreach (var (name, description) in defaults)
+        foreach (var (name, description) in DefaultCategories)
         {
             if (!map.ContainsKey(name))
             {
@@ -149,9 +185,33 @@ public static class DbSeeder
 
     private static async Task EnsureSampleItemsAsync(ApplicationDbContext db, Dictionary<string, ItemCategory> categories)
     {
-        if (await db.Items.AnyAsync())
+        var existingTitles = (await db.Items
+                .AsNoTracking()
+                .Select(i => i.Title)
+                .ToListAsync())
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        if (existingTitles.Count > 0)
         {
-            return;
+            var knownTitles = SampleItemTitles.Count(title => existingTitles.Contains(title));
+
+            if (knownTitles == SampleItemTitles.Length)
+            {
+                return; // The current sample data is already present.
+            }
+
+            if (knownTitles == 0 && await db.Items.AllAsync(i => SeedEmails.Contains(i.User!.Email!)))
+            {
+                // The database still contains demo rows from an older seed version (for example
+                // the English sample items). Replace them so the demo data matches the app.
+                await RemoveDemoDataAsync(db);
+                existingTitles.Clear();
+            }
+            else
+            {
+                // Real or partially migrated data: never touch existing rows.
+                return;
+            }
         }
 
         var users = await db.Users
@@ -412,6 +472,47 @@ public static class DbSeeder
         await db.SaveChangesAsync();
     }
 
+    /// <summary>
+    /// Removes demo rows (sample items, their claims and seed account notifications) created
+    /// by an older seed version so the current sample data can be seeded from scratch.
+    /// Non-default categories that no longer reference any item are removed as well.
+    /// </summary>
+    private static async Task RemoveDemoDataAsync(ApplicationDbContext db)
+    {
+        var demoItemIds = await db.Items
+            .AsNoTracking()
+            .Where(i => SeedEmails.Contains(i.User!.Email!))
+            .Select(i => i.Id)
+            .ToListAsync();
+
+        db.Notifications.RemoveRange(await db.Notifications
+            .Where(n => SeedEmails.Contains(n.User!.Email!))
+            .ToListAsync());
+
+        db.Claims.RemoveRange(await db.Claims
+            .Where(c => demoItemIds.Contains(c.ItemId))
+            .ToListAsync());
+
+        db.Items.RemoveRange(await db.Items
+            .Where(i => demoItemIds.Contains(i.Id))
+            .ToListAsync());
+
+        await db.SaveChangesAsync();
+
+        var defaultNames = DefaultCategories
+            .Select(c => c.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        db.Categories.RemoveRange(await db.Categories
+            .Where(c => !defaultNames.Contains(c.Name) && !c.Items.Any())
+            .ToListAsync());
+
+        if (db.ChangeTracker.HasChanges())
+        {
+            await db.SaveChangesAsync();
+        }
+    }
+
     private static async Task EnsureSampleClaimsAsync(ApplicationDbContext db)
     {
         if (await db.Claims.AnyAsync())
@@ -434,66 +535,90 @@ public static class DbSeeder
         }
 
         var now = DateTime.UtcNow;
+        var claims = new List<OwnershipClaim>();
 
-        var claims = new List<OwnershipClaim>
+        // Sample claims reference items and users by well-known values; when the database holds
+        // foreign or renamed rows, the affected records are skipped instead of crashing startup.
+        void AddClaim(
+            string itemTitle,
+            string email,
+            string proofDescription,
+            ClaimStatus status,
+            string? adminNote,
+            DateTime createdAt,
+            DateTime? reviewedAt)
         {
-            new()
+            if (!itemByTitle.TryGetValue(itemTitle, out var item) ||
+                !userByEmail.TryGetValue(email, out var user))
             {
-                ItemId = itemByTitle["کتاب حسابان (ویرایش هشتم استوارت)"].Id,
-                UserId = userByEmail["john@campusfind.local"].Id,
-                ProofDescription = "این کتاب حسابان مال من است. نامم، سعید کریمی، با جوهر آبی روی صفحه اول نوشته شده و برگه‌های یادداشت زردرنگی روی تمرین‌های فصل ۴ دارم. می‌توانم دقیق بگویم چه استیکری روی عطف کتاب دارد.",
-                Status = ClaimStatus.Approved,
-                AdminNote = "جزئیات مالکیت با توضیحات صفحه اول مطابقت داشت و در جلسه تحویل تأیید شد.",
-                CreatedAt = now.AddDays(-5),
-                ReviewedAt = now.AddDays(-3)
-            },
-            new()
-            {
-                ItemId = itemByTitle["کتاب حسابان (ویرایش هشتم استوارت)"].Id,
-                UserId = userByEmail["emma@campusfind.local"].Id,
-                ProofDescription = "فکر می‌کنم این کتاب مال من است. من هم درس حسابان دارم و هفته گذشته یک کتاب درسی را در کتابخانه گم کردم.",
-                Status = ClaimStatus.Rejected,
-                AdminNote = "به‌طور خودکار رد شد؛ چون ادعای مالکیت دیگری برای این آیتم تأیید شده است.",
-                CreatedAt = now.AddDays(-5).AddHours(-1),
-                ReviewedAt = now.AddDays(-3)
-            },
-            new()
-            {
-                ItemId = itemByTitle["کیف پول چرم مشکی"].Id,
-                UserId = userByEmail["david@campusfind.local"].Id,
-                ProofDescription = "این کیف پول مال من است؛ کیف چرم مشکی دولایه‌ای با خط‌وخش کوچکی نزدیک جای کارت‌ها در سمت راست. داخل آن باید کارت دانشجویی، کارت اتوبوس و عکسی از سگم باشد. حدود ۲۰ هزار تومان پول نقد هم دارد.",
-                Status = ClaimStatus.Pending,
-                CreatedAt = now.AddDays(-1).AddHours(-2)
-            },
-            new()
-            {
-                ItemId = itemByTitle["کلید خودرو با ریموت تویوتا"].Id,
-                UserId = userByEmail["john@campusfind.local"].Id,
-                ProofDescription = "کلید خودروی تویوتای من با آویز چوبی کوچک روباه گم شده است. آن آویز هدیه خواهرم بود.",
-                Status = ClaimStatus.Rejected,
-                AdminNote = "جزئیات کلید مطابقت نداشت: مجموعه پیدا‌شده آویز روباه چوبی ندارد و به خودروی دیگری تعلق دارد.",
-                CreatedAt = now.AddDays(-2).AddHours(-3),
-                ReviewedAt = now.AddDays(-1)
-            },
-            new()
-            {
-                ItemId = itemByTitle["ساعت مچی نقره‌ای کاسیو"].Id,
-                UserId = userByEmail["alex@campusfind.local"].Id,
-                ProofDescription = "این ساعت نقره‌ای کاسیو با صفحه آبی و بند فلزی مال پدربزرگم است. گیره آن از وقتی در پارکینگ انداختمش کمی کج شده. اخیراً هم در ساعت‌فروشی داخل دانشگاه بندش کوتاه شده.",
-                Status = ClaimStatus.Approved,
-                AdminNote = "جزئیات گیره کج‌شده مطابقت داشت. وسیله تحویل داده شد و به‌عنوان بازگردانده‌شده علامت خورد.",
-                CreatedAt = now.AddDays(-8),
-                ReviewedAt = now.AddDays(-4)
-            },
-            new()
-            {
-                ItemId = itemByTitle["محفظه شارژ ایرپاد پرو"].Id,
-                UserId = userByEmail["emma@campusfind.local"].Id,
-                ProofDescription = "روی پشت محفظه سفید ایرپاد پرو استیکرهای ستاره ریز دارد که خودم چسبانده‌ام. ایرپاد سمت چپ توری کمی تیره‌تری دارد. سریال آن در صورت نیاز قابل ارائه است.",
-                Status = ClaimStatus.Pending,
-                CreatedAt = now.AddDays(-1).AddHours(-6)
+                return;
             }
-        };
+
+            claims.Add(new OwnershipClaim
+            {
+                ItemId = item.Id,
+                UserId = user.Id,
+                ProofDescription = proofDescription,
+                Status = status,
+                AdminNote = adminNote,
+                CreatedAt = createdAt,
+                ReviewedAt = reviewedAt
+            });
+        }
+
+        AddClaim(
+            "کتاب حسابان (ویرایش هشتم استوارت)",
+            "john@campusfind.local",
+            "این کتاب حسابان مال من است. نامم، سعید کریمی، با جوهر آبی روی صفحه اول نوشته شده و برگه‌های یادداشت زردرنگی روی تمرین‌های فصل ۴ دارم. می‌توانم دقیق بگویم چه استیکری روی عطف کتاب دارد.",
+            ClaimStatus.Approved,
+            "جزئیات مالکیت با توضیحات صفحه اول مطابقت داشت و در جلسه تحویل تأیید شد.",
+            now.AddDays(-5),
+            now.AddDays(-3));
+
+        AddClaim(
+            "کتاب حسابان (ویرایش هشتم استوارت)",
+            "emma@campusfind.local",
+            "فکر می‌کنم این کتاب مال من است. من هم درس حسابان دارم و هفته گذشته یک کتاب درسی را در کتابخانه گم کردم.",
+            ClaimStatus.Rejected,
+            "به‌طور خودکار رد شد؛ چون ادعای مالکیت دیگری برای این آیتم تأیید شده است.",
+            now.AddDays(-5).AddHours(-1),
+            now.AddDays(-3));
+
+        AddClaim(
+            "کیف پول چرم مشکی",
+            "david@campusfind.local",
+            "این کیف پول مال من است؛ کیف چرم مشکی دولایه‌ای با خط‌وخش کوچکی نزدیک جای کارت‌ها در سمت راست. داخل آن باید کارت دانشجویی، کارت اتوبوس و عکسی از سگم باشد. حدود ۲۰ هزار تومان پول نقد هم دارد.",
+            ClaimStatus.Pending,
+            null,
+            now.AddDays(-1).AddHours(-2),
+            null);
+
+        AddClaim(
+            "کلید خودرو با ریموت تویوتا",
+            "john@campusfind.local",
+            "کلید خودروی تویوتای من با آویز چوبی کوچک روباه گم شده است. آن آویز هدیه خواهرم بود.",
+            ClaimStatus.Rejected,
+            "جزئیات کلید مطابقت نداشت: مجموعه پیدا‌شده آویز روباه چوبی ندارد و به خودروی دیگری تعلق دارد.",
+            now.AddDays(-2).AddHours(-3),
+            now.AddDays(-1));
+
+        AddClaim(
+            "ساعت مچی نقره‌ای کاسیو",
+            "alex@campusfind.local",
+            "این ساعت نقره‌ای کاسیو با صفحه آبی و بند فلزی مال پدربزرگم است. گیره آن از وقتی در پارکینگ انداختمش کمی کج شده. اخیراً هم در ساعت‌فروشی داخل دانشگاه بندش کوتاه شده.",
+            ClaimStatus.Approved,
+            "جزئیات گیره کج‌شده مطابقت داشت. وسیله تحویل داده شد و به‌عنوان بازگردانده‌شده علامت خورد.",
+            now.AddDays(-8),
+            now.AddDays(-4));
+
+        AddClaim(
+            "محفظه شارژ ایرپاد پرو",
+            "emma@campusfind.local",
+            "روی پشت محفظه سفید ایرپاد پرو استیکرهای ستاره ریز دارد که خودم چسبانده‌ام. ایرپاد سمت چپ توری کمی تیره‌تری دارد. سریال آن در صورت نیاز قابل ارائه است.",
+            ClaimStatus.Pending,
+            null,
+            now.AddDays(-1).AddHours(-6),
+            null);
 
         db.Claims.AddRange(claims);
         await db.SaveChangesAsync();
@@ -521,70 +646,112 @@ public static class DbSeeder
             return;
         }
 
-        var calcBook = itemByTitle["کتاب حسابان (ویرایش هشتم استوارت)"];
-        var watch = itemByTitle["ساعت مچی نقره‌ای کاسیو"];
-        var calcBookClaim = claims.FirstOrDefault(c => c.ItemId == calcBook.Id && c.Status == ClaimStatus.Approved);
-        var watchClaim = claims.FirstOrDefault(c => c.ItemId == watch.Id && c.Status == ClaimStatus.Approved);
-        var wallet = itemByTitle["کیف پول چرم مشکی"];
-        var now = DateTime.UtcNow;
+        itemByTitle.TryGetValue("کتاب حسابان (ویرایش هشتم استوارت)", out var calcBook);
+        itemByTitle.TryGetValue("ساعت مچی نقره‌ای کاسیو", out var watch);
+        itemByTitle.TryGetValue("کیف پول چرم مشکی", out var wallet);
+        itemByTitle.TryGetValue("ماشین‌حساب گرافیکی TI-84", out var calculator);
+        itemByTitle.TryGetValue("کاپشن پافر نورت‌فیس", out var jacket);
 
-        var notifications = new List<Notification>
+        var calcBookClaim = calcBook is null
+            ? null
+            : claims.FirstOrDefault(c => c.ItemId == calcBook.Id && c.Status == ClaimStatus.Approved);
+        var watchClaim = watch is null
+            ? null
+            : claims.FirstOrDefault(c => c.ItemId == watch.Id && c.Status == ClaimStatus.Approved);
+
+        var now = DateTime.UtcNow;
+        var notifications = new List<Notification>();
+
+        // Sample notifications reference items, claims and users by well-known values; rows whose
+        // references are missing (foreign or renamed data) are skipped instead of crashing startup.
+        void AddNotification(
+            string email,
+            string title,
+            string message,
+            bool isRead,
+            DateTime createdAt,
+            int? relatedItemId = null,
+            int? relatedClaimId = null)
         {
-            new()
+            if (!userByEmail.TryGetValue(email, out var user))
             {
-                UserId = userByEmail["john@campusfind.local"].Id,
-                Title = "ادعای شما تأیید شد",
-                Message = $"خبر خوب! ادعای مالکیت شما برای «{calcBook.Title}» تأیید شد. لطفاً برای دریافت وسیله با مدیریت دانشگاه هماهنگ کنید.",
-                RelatedClaimId = calcBookClaim?.Id,
-                IsRead = true,
-                CreatedAt = now.AddDays(-3)
-            },
-            new()
-            {
-                UserId = userByEmail["david@campusfind.local"].Id,
-                Title = "ادعایی روی وسیله شما تأیید شد",
-                Message = $"ادعای مالکیتی برای وسیله یافته‌شده «{calcBook.Title}» تأیید شد. لطفاً وسیله را به مدیریت دانشگاه تحویل دهید تا به صاحبش برسد.",
-                RelatedItemId = calcBook.Id,
-                IsRead = false,
-                CreatedAt = now.AddDays(-3)
-            },
-            new()
-            {
-                UserId = userByEmail["sarah@campusfind.local"].Id,
-                Title = "ادعای جدیدی برای وسیله شما ثبت شد",
-                Message = $"کاربر دیگری برای وسیله یافته‌شده «{wallet.Title}» ادعای مالکیت ثبت کرده است.",
-                RelatedItemId = wallet.Id,
-                IsRead = false,
-                CreatedAt = now.AddDays(-1).AddHours(-2)
-            },
-            new()
-            {
-                UserId = userByEmail["david@campusfind.local"].Id,
-                Title = "وسیله به صاحبش بازگردانده شد",
-                Message = $"آفرین! وسیله «{watch.Title}» که برایش ادعا ثبت کرده بودید تحویل داده شد و اکنون به‌عنوان بازگردانده‌شده علامت خورده است.",
-                RelatedClaimId = watchClaim?.Id,
-                IsRead = true,
-                CreatedAt = now.AddDays(-4)
-            },
-            new()
-            {
-                UserId = userByEmail["alex@campusfind.local"].Id,
-                Title = "گزارش شما ثبت شد",
-                Message = "گزارش گمشده «ماشین‌حساب گرافیکی TI-84» با موفقیت ثبت شد و پس از تأیید مدیر به‌صورت عمومی نمایش داده می‌شود.",
-                RelatedItemId = itemByTitle["ماشین‌حساب گرافیکی TI-84"].Id,
-                IsRead = false,
-                CreatedAt = now.AddDays(-2)
-            },
-            new()
-            {
-                UserId = userByEmail["sarah@campusfind.local"].Id,
-                Title = "گزارش شما رد شد",
-                Message = "گزارش گمشده «کاپشن پافر نورت‌فیس» به دلیل ناقص بودن توضیحات رد شد. می‌توانید گزارش را ویرایش و دوباره ارسال کنید.",
-                RelatedItemId = itemByTitle["کاپشن پافر نورت‌فیس"].Id,
-                IsRead = true,
-                CreatedAt = now.AddDays(-4)
+                return;
             }
-        };
+
+            notifications.Add(new Notification
+            {
+                UserId = user.Id,
+                Title = title,
+                Message = message,
+                IsRead = isRead,
+                CreatedAt = createdAt,
+                RelatedItemId = relatedItemId,
+                RelatedClaimId = relatedClaimId
+            });
+        }
+
+        if (calcBook is not null)
+        {
+            AddNotification(
+                "john@campusfind.local",
+                "ادعای شما تأیید شد",
+                $"خبر خوب! ادعای مالکیت شما برای «{calcBook.Title}» تأیید شد. لطفاً برای دریافت وسیله با مدیریت دانشگاه هماهنگ کنید.",
+                true,
+                now.AddDays(-3),
+                relatedClaimId: calcBookClaim?.Id);
+
+            AddNotification(
+                "david@campusfind.local",
+                "ادعایی روی وسیله شما تأیید شد",
+                $"ادعای مالکیتی برای وسیله یافته‌شده «{calcBook.Title}» تأیید شد. لطفاً وسیله را به مدیریت دانشگاه تحویل دهید تا به صاحبش برسد.",
+                false,
+                now.AddDays(-3),
+                relatedItemId: calcBook.Id);
+        }
+
+        if (wallet is not null)
+        {
+            AddNotification(
+                "sarah@campusfind.local",
+                "ادعای جدیدی برای وسیله شما ثبت شد",
+                $"کاربر دیگری برای وسیله یافته‌شده «{wallet.Title}» ادعای مالکیت ثبت کرده است.",
+                false,
+                now.AddDays(-1).AddHours(-2),
+                relatedItemId: wallet.Id);
+        }
+
+        if (watch is not null)
+        {
+            AddNotification(
+                "david@campusfind.local",
+                "وسیله به صاحبش بازگردانده شد",
+                $"آفرین! وسیله «{watch.Title}» که برایش ادعا ثبت کرده بودید تحویل داده شد و اکنون به‌عنوان بازگردانده‌شده علامت خورده است.",
+                true,
+                now.AddDays(-4),
+                relatedClaimId: watchClaim?.Id);
+        }
+
+        if (calculator is not null)
+        {
+            AddNotification(
+                "alex@campusfind.local",
+                "گزارش شما ثبت شد",
+                $"گزارش گمشده «{calculator.Title}» با موفقیت ثبت شد و پس از تأیید مدیر به‌صورت عمومی نمایش داده می‌شود.",
+                false,
+                now.AddDays(-2),
+                relatedItemId: calculator.Id);
+        }
+
+        if (jacket is not null)
+        {
+            AddNotification(
+                "sarah@campusfind.local",
+                "گزارش شما رد شد",
+                $"گزارش گمشده «{jacket.Title}» به دلیل ناقص بودن توضیحات رد شد. می‌توانید گزارش را ویرایش و دوباره ارسال کنید.",
+                true,
+                now.AddDays(-4),
+                relatedItemId: jacket.Id);
+        }
 
         db.Notifications.AddRange(notifications);
         await db.SaveChangesAsync();
