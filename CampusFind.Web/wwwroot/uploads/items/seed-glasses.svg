@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="عینک">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ecfeff"/>
+      <stop offset="1" stop-color="#cffafe"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#bg)"/>
+  <circle cx="90" cy="80" r="150" fill="#0e7490" opacity="0.06"/>
+  <circle cx="730" cy="540" r="190" fill="#0e7490" opacity="0.07"/>
+  <circle cx="690" cy="90" r="70" fill="#0e7490" opacity="0.08"/>
+  <circle cx="400" cy="300" r="118" fill="#ffffff" opacity="0.85"/>
+  <circle cx="400" cy="300" r="118" fill="none" stroke="#0e7490" stroke-opacity="0.25" stroke-width="2"/>
+  <text x="400" y="300" font-size="118" text-anchor="middle" dominant-baseline="central"
+        font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji','Twemoji Mozilla',sans-serif">👓</text>
+</svg>
