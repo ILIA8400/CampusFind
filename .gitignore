@@ -1,0 +1,81 @@
+## Visual Studio / .NET gitignore
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio cache/options
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+
+# Rider
+*.DotSettings.user
+
+# Build outputs
+artifacts/
+dist/
+publish/
+*.pubxml.user
+
+# NuGet
+*.nupkg
+**/packages/*
+*.nuget.props
+*.nuget.targets
+project.lock.json
+
+# Test results
+TestResults/
+[Tt]est[Rr]esult*/
+*.trx
+*.coverage
+*.lcov
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# User-specific files
+*.rsdf
+*.appx
+*.appxbak
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Temp files
+*.swp
+*~
+~$*
+*.tmp
+*.bak
+
+# Local databases (SQLite copies used for local experiments)
+*.db
+*.db-shm
+*.db-wal
+
+# Uploads made at runtime (seeded demo images are committed intentionally)
+# wwwroot/uploads is tracked; add exclusions here if you prefer not to track runtime uploads.
+
+# Secrets - never commit real credentials
+appsettings.Production.json
+appsettings.*.local.json
+*.pfx
+*.key
