@@ -51,7 +51,7 @@
                         <td class="text-muted small">@UiHelpers.FormatDate(entry.Category.CreatedAt)</td>
                         <td class="text-end pe-4">
                             <div class="d-inline-flex gap-1">
-                                <button type="button" class="btn btn-sm btn-light rounded-3" title="ویرایش"
+                                <button type="button" class="btn btn-sm btn-light rounded-3 btn-icon" title="ویرایش" data-bs-toggle="tooltip"
                                         data-bs-toggle="modal" data-bs-target="#editCategoryModal-@entry.Category.Id">
                                     <i class="bi bi-pencil"></i>
                                 </button>
@@ -59,17 +59,21 @@
                                 {
                                     <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@entry.Category.Id" method="post" class="d-inline"
                                           data-confirm='دسته‌بندی «@entry.Category.Name» حذف شود؟'>
-                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 btn-icon" title="حذف" data-bs-toggle="tooltip">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
                                 }
                                 else
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" disabled
-                                            title="دسته‌بندی حاوی آیتم قابل حذف نیست">
-                                        <i class="bi bi-trash"></i>
-                                    </button>
+                                    @* Tooltips don't fire on disabled buttons; the wrapper span
+                                       carries the tooltip while the button stays disabled. *@
+                                    <span class="d-inline-block" data-bs-toggle="tooltip" title="دسته‌بندی حاوی گزارش آیتم است و برای حذف، ابتدا باید آیتم‌هایش جابه‌جا یا حذف شوند">
+                                        <button type="button" class="btn btn-sm btn-outline-danger rounded-3 btn-icon" disabled
+                                                style="pointer-events: none;">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </span>
                                 }
                             </div>
                         </td>

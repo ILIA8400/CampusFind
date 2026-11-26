@@ -110,24 +110,24 @@
                         <td class="text-muted small">@UiHelpers.FormatDate(item.CreatedAt)</td>
                         <td class="text-end pe-4">
                             <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
-                                <a class="btn btn-sm btn-light rounded-3" href="/Admin/Items/Details/@item.Id" title="مشاهده">
+                                <a class="btn btn-sm btn-light rounded-3 btn-icon" href="/Admin/Items/Details/@item.Id" title="مشاهده" data-bs-toggle="tooltip">
                                     <i class="bi bi-eye"></i>
                                 </a>
-                                <a class="btn btn-sm btn-light rounded-3" href="/Admin/Items/Edit/@item.Id" title="ویرایش">
+                                <a class="btn btn-sm btn-light rounded-3 btn-icon" href="/Admin/Items/Edit/@item.Id" title="ویرایش" data-bs-toggle="tooltip">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 @if (item.Status is ItemStatus.Pending or ItemStatus.Rejected)
                                 {
                                     <form asp-area="Admin" asp-controller="Items" asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline"
                                           data-confirm='گزارش «@item.Title» تأیید شود؟ این آیتم برای همه قابل مشاهده خواهد شد.'>
-                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-3" title="تأیید">
+                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-3 btn-icon" title="تأیید" data-bs-toggle="tooltip">
                                             <i class="bi bi-check-lg"></i>
                                         </button>
                                     </form>
                                 }
                                 @if (item.Status == ItemStatus.Pending)
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" title="رد"
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3 btn-icon" title="رد" data-bs-toggle="tooltip"
                                             data-reject-item="@item.Id" data-reject-title="@item.Title">
                                         <i class="bi bi-x-lg"></i>
                                     </button>
@@ -136,7 +136,7 @@
                                 {
                                     <form asp-area="Admin" asp-controller="Items" asp-action="Close" asp-route-id="@item.Id" method="post" class="d-inline"
                                           data-confirm='گزارش «@item.Title» بسته شود؟ این آیتم از مرور عمومی حذف خواهد شد.'>
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" title="بستن">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3 btn-icon" title="بستن" data-bs-toggle="tooltip">
                                             <i class="bi bi-slash-circle"></i>
                                         </button>
                                     </form>
@@ -145,14 +145,14 @@
                                 {
                                     <form asp-area="Admin" asp-controller="Items" asp-action="MarkReturned" asp-route-id="@item.Id" method="post" class="d-inline"
                                           data-confirm='«@item.Title» به‌عنوان بازگردانده‌شده به صاحبش علامت‌گذاری شود؟'>
-                                        <button type="submit" class="btn btn-sm btn-outline-info rounded-3" title="ثبت به‌عنوان بازگردانده‌شده">
+                                        <button type="submit" class="btn btn-sm btn-outline-info rounded-3 btn-icon" title="ثبت به‌عنوان بازگردانده‌شده" data-bs-toggle="tooltip">
                                             <i class="bi bi-house-heart"></i>
                                         </button>
                                     </form>
                                 }
                                 <form asp-area="Admin" asp-controller="Items" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                       data-confirm='گزارش «@item.Title» حذف شود؟ این عملیات قابل بازگشت نیست.'>
-                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 btn-icon" title="حذف" data-bs-toggle="tooltip">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>

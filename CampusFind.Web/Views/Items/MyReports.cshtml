@@ -67,17 +67,17 @@
                                 <td><span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span></td>
                                 <td class="text-end pe-4">
                                     <div class="d-inline-flex gap-1">
-                                        <a class="btn btn-sm btn-light rounded-3" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" title="مشاهده">
+                                        <a class="btn btn-sm btn-light rounded-3 btn-icon" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" title="مشاهده" data-bs-toggle="tooltip">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         @if (canModify)
                                         {
-                                            <a class="btn btn-sm btn-light rounded-3" asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" title="ویرایش">
+                                            <a class="btn btn-sm btn-light rounded-3 btn-icon" asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" title="ویرایش" data-bs-toggle="tooltip">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             <form asp-controller="Items" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
                                                   data-confirm='گزارش «@item.Title» حذف شود؟ این عملیات قابل بازگشت نیست.'>
-                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3 btn-icon" title="حذف" data-bs-toggle="tooltip">
                                                     <i class="bi bi-trash"></i>
                                                 </button>
                                             </form>

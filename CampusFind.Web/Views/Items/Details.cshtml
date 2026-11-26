@@ -13,6 +13,17 @@
         </ol>
     </nav>
 
+    @if (Model.IsPreview)
+    {
+        <div class="alert alert-warning rounded-4 d-flex gap-2 align-items-center mb-4">
+            <i class="bi bi-eye-slash mt-1"></i>
+            <span>
+                این گزارش هنوز برای عموم منتشر نشده و فقط خود شما آن را می‌بینید.
+                پس از بررسی و تأیید مدیر، به‌صورت عمومی نمایش داده می‌شود.
+            </span>
+        </div>
+    }
+
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
@@ -152,7 +163,7 @@
                         {
                             <a class="btn btn-primary rounded-3 px-4 w-100"
                                asp-controller="Items" asp-action="Create" asp-route-type="@CampusFind.Core.Enums.ItemType.Found">
-                                <i class="bi bi-hand-heart me-2"></i>ثبت به‌عنوان یافته‌شده
+                                <i class="bi bi-box-seam me-2"></i>ثبت به‌عنوان یافته‌شده
                             </a>
                         }
                         else

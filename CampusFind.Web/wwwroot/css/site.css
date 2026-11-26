@@ -238,7 +238,9 @@ a:hover { color: var(--cf-primary-dark); }
 }
 
 .bell-btn:hover { color: var(--cf-primary); border-color: #c7d2fe; background: var(--cf-primary-soft); }
-.bell-btn::after { border: none; }
+/* Bootstrap's dropdown-toggle caret is invisible but still occupies space
+   (its margin shifts the bell glyph off-center) — remove it entirely. */
+.bell-btn.dropdown-toggle::after { content: none; display: none; }
 
 .bell-count {
     position: absolute;
@@ -567,6 +569,14 @@ td .badge-type, .d-flex > .badge-type, .flex-wrap > .badge-type, .align-items-st
     box-shadow: var(--cf-shadow-lg);
 }
 
+/* ---------- Jalali (Shamsi) date picker ---------- */
+
+.jalali-date { display: flex; gap: .5rem; }
+
+.jalali-date .form-select { flex: 1 1 0; min-width: 0; width: auto; }
+
+.jalali-date .form-select[data-jalali="year"] { flex: 1.15 1 0; }
+
 /* ---------- Cards, forms ---------- */
 
 .card { border-radius: var(--cf-radius); }
@@ -798,6 +808,36 @@ textarea.form-control { padding: .75rem .9rem; }
 
 .pagination-modern .page-item.disabled .page-link { color: #cbd5e1; background: transparent; }
 
+/* ---------- Icon-only action buttons (tables, toolbars) ---------- */
+
+.btn-icon {
+    --bs-btn-padding-y: 0;
+    --bs-btn-padding-x: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: .95rem;
+    flex: none;
+}
+
+/* Clear, colorful hover feedback so each action stays recognizable. */
+.btn.btn-icon.btn-light { --bs-btn-hover-bg: var(--cf-primary-soft-2); --bs-btn-hover-color: var(--cf-primary); --bs-btn-hover-border-color: #c7d2fe; }
+
+.btn.btn-icon.btn-outline-danger { --bs-btn-hover-bg: var(--cf-danger-soft); --bs-btn-hover-color: var(--cf-danger); --bs-btn-hover-border-color: #fecaca; }
+
+.btn.btn-icon.btn-outline-success { --bs-btn-hover-bg: var(--cf-success-soft); --bs-btn-hover-color: var(--cf-success); --bs-btn-hover-border-color: #bbf7d0; }
+
+.btn.btn-icon.btn-outline-info { --bs-btn-hover-bg: var(--cf-cyan-soft); --bs-btn-hover-color: var(--cf-cyan); --bs-btn-hover-border-color: #a5f3fc; }
+
+.btn.btn-icon.btn-outline-warning { --bs-btn-hover-bg: var(--cf-warning-soft); --bs-btn-hover-color: #b45309; --bs-btn-hover-border-color: #fde68a; }
+
+.btn.btn-icon:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
 /* ---------- Empty states ---------- */
 
 .empty-state-icon {
@@ -850,6 +890,20 @@ textarea.form-control { padding: .75rem .9rem; }
 /* ---------- Toasts ---------- */
 
 .cf-toast { border-radius: 12px; font-weight: 500; min-width: 300px; max-width: 420px; }
+
+/* The close button sits at the far inline end and is vertically centered:
+   explicit flex alignment avoids the misaligned placement of the default
+   margin utilities in RTL layouts. */
+.cf-toast .d-flex { align-items: center; }
+
+.cf-toast .toast-body { flex: 1 1 auto; min-width: 0; }
+
+.cf-toast .btn-close {
+    flex: none;
+    align-self: center;
+    margin-inline-start: auto;
+    margin-inline-end: .55rem;
+}
 
 .cf-toast-success { background: #052e16; color: #bbf7d0; }
 .cf-toast-success .btn-close { filter: invert(1); }

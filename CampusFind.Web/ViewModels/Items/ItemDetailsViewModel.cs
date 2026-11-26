@@ -12,6 +12,10 @@ public class ItemDetailsViewModel
 
     public bool IsOwner { get; set; }
 
+    /// <summary>True when the report is not publicly visible yet (pending,
+    /// rejected or closed) and is shown only as an owner/admin preview.</summary>
+    public bool IsPreview { get; set; }
+
     /// <summary>The viewer may submit an ownership claim for this item.</summary>
     public bool CanClaim { get; set; }
 

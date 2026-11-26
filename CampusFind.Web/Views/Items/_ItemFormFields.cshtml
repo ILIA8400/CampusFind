@@ -26,7 +26,7 @@
                         <input type="radio" asp-for="Type" value="@CampusFind.Core.Enums.ItemType.Found" class="d-none"
                                checked="@(Model.Type == CampusFind.Core.Enums.ItemType.Found)" />
                         <span class="d-flex align-items-center gap-2 w-100">
-                            <i class="bi bi-hand-heart fs-4"></i>
+                            <i class="bi bi-box-seam fs-4"></i>
                             <span class="text-start">
                                 <span class="d-block fw-bold">وسیله‌ای پیدا کرده‌ام</span>
                                 <span class="d-block small text-muted">کمک کنید به صاحبش برسد</span>
@@ -40,7 +40,7 @@
 
         <div class="mb-3">
             <label asp-for="Title" class="form-label fw-semibold small"></label>
-            <input asp-for="Title" class="form-control form-control-lg" placeholder="مثلاً: کوله‌پشتی آبی جنسپورت با آویز کلید" />
+            <input asp-for="Title" class="form-control" placeholder="مثلاً: کوله‌پشتی آبی جنسپورت با آویز کلید" />
             <span asp-validation-for="Title" class="text-danger small"></span>
         </div>
 
@@ -54,7 +54,7 @@
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label asp-for="CategoryId" class="form-label fw-semibold small"></label>
-                <select asp-for="CategoryId" class="form-select form-select-lg">
+                <select asp-for="CategoryId" class="form-select">
                     <option value="">انتخاب دسته‌بندی...</option>
                     @foreach (var category in Model.Categories)
                     {
@@ -68,14 +68,23 @@
 
             <div class="col-md-6 mb-3">
                 <label asp-for="EventDate" class="form-label fw-semibold small"></label>
-                <input asp-for="EventDate" class="form-control form-control-lg" type="date" />
+                @{
+                    var eventDateValue = Model.EventDate?.ToString("yyyy-MM-dd");
+                }
+                <input type="hidden" id="EventDate" name="EventDate" value="@eventDateValue"
+                       data-val="true" data-val-required="لطفاً تاریخ گم‌شدن یا پیدا‌شدن آیتم را وارد کنید." />
+                <div class="jalali-date" data-jalali-for="EventDate">
+                    <select class="form-select" data-jalali="day" aria-label="روز"></select>
+                    <select class="form-select" data-jalali="month" aria-label="ماه"></select>
+                    <select class="form-select" data-jalali="year" aria-label="سال"></select>
+                </div>
                 <span asp-validation-for="EventDate" class="text-danger small"></span>
             </div>
         </div>
 
         <div class="mb-3">
             <label asp-for="Location" class="form-label fw-semibold small"></label>
-            <input asp-for="Location" class="form-control form-control-lg" placeholder="مثلاً: کتابخانه مرکزی، طبقه دوم" />
+            <input asp-for="Location" class="form-control" placeholder="مثلاً: کتابخانه مرکزی، طبقه دوم" />
             <span asp-validation-for="Location" class="text-danger small"></span>
         </div>
     </div>

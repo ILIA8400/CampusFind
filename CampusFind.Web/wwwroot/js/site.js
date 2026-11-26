@@ -15,6 +15,9 @@
 
     // Persian messages for the jQuery Validation plugin.
     if (window.jQuery && window.jQuery.validator) {
+        // The Jalali date picker stores its value in a hidden input; include
+        // hidden fields in validation so the required rule is checked client-side.
+        jQuery.validator.setDefaults({ ignore: [] });
         jQuery.extend(jQuery.validator.messages, {
             required: 'این فیلد الزامی است.',
             email: 'لطفاً یک نشانی رایانامه معتبر وارد کنید.',
@@ -176,6 +179,182 @@
             reader.readAsDataURL(file);
         }
     }
+
+    // ------------------------------------------------------------------
+    // Jalali (Shamsi) date picker: three selects synced to a hidden input.
+    // The hidden input keeps an ISO Gregorian date (yyyy-MM-dd) so server-side
+    // model binding and validation stay unchanged.
+    // ------------------------------------------------------------------
+    var jalaliMonths = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+        'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+
+    function jDiv(a, b) { return Math.trunc(a / b); }
+    function jMod(a, b) { return a - Math.trunc(a / b) * b; }
+
+    var jalaliBreaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+
+    function jalCal(jy) {
+        var bl = jalaliBreaks.length;
+        var gy = jy + 621;
+        var leapJ = -14;
+        var jp = jalaliBreaks[0];
+        var jm, jump = 0, leap, leapG, march, n, i;
+
+        for (i = 1; i < bl; i += 1) {
+            jm = jalaliBreaks[i];
+            jump = jm - jp;
+            if (jy < jm) { break; }
+            leapJ = leapJ + jDiv(jump, 33) * 8 + jDiv(jMod(jump, 33), 4);
+            jp = jm;
+        }
+        n = jy - jp;
+
+        leapJ = leapJ + jDiv(n, 33) * 8 + jDiv(jMod(n, 33) + 3, 4);
+        if (jMod(jump, 33) === 4 && jump - n === 4) { leapJ += 1; }
+
+        leapG = jDiv(gy, 4) - jDiv((jDiv(gy, 100) + 1) * 3, 4) - 150;
+        march = 20 + leapJ - leapG;
+
+        if (jump - n < 6) { n = n - jump + jDiv(jump + 4, 33) * 33; }
+        leap = jMod(jMod(n + 1, 33) - 1, 4);
+        if (leap === -1) { leap = 4; }
+
+        return { leap: leap, gy: gy, march: march };
+    }
+
+    function g2d(gy, gm, gd) {
+        var d = jDiv((gy + jDiv(gm - 8, 6) + 100100) * 1461, 4)
+            + jDiv(153 * jMod(gm + 9, 12) + 2, 5)
+            + gd - 34840408;
+        return d - jDiv(jDiv(gy + 100100 + jDiv(gm - 8, 6), 100) * 3, 4) + 752;
+    }
+
+    function d2g(jdn) {
+        var j = 4 * jdn + 139361631;
+        j = j + jDiv(jDiv(4 * jdn + 183187720, 146097) * 3, 4) * 4 - 3908;
+        var i = jDiv(jMod(j, 1461), 4) * 5 + 308;
+        var gd = jDiv(jMod(i, 153), 5) + 1;
+        var gm = jMod(jDiv(i, 153), 12) + 1;
+        var gy = jDiv(j, 1461) - 100100 + jDiv(8 - gm, 6);
+        return { gy: gy, gm: gm, gd: gd };
+    }
+
+    function j2d(jy, jm, jd) {
+        var r = jalCal(jy);
+        return g2d(r.gy, 3, r.march) + (jm - 1) * 31 - jDiv(jm, 7) * (jm - 7) + jd - 1;
+    }
+
+    function d2j(jdn) {
+        var gy = d2g(jdn).gy;
+        var jy = gy - 621;
+        var r = jalCal(jy);
+        var jdn1f = g2d(gy, 3, r.march);
+        var k;
+
+        k = jdn - jdn1f;
+        if (k >= 0) {
+            if (k <= 185) {
+                return { jy: jy, jm: 1 + jDiv(k, 31), jd: jMod(k, 31) + 1 };
+            }
+            k -= 186;
+        } else {
+            jy -= 1;
+            k += 179;
+            if (r.leap === 1) { k += 1; }
+        }
+        return { jy: jy, jm: 7 + jDiv(k, 30), jd: jMod(k, 30) + 1 };
+    }
+
+    function jalaliMonthLength(jy, jm) {
+        if (jm <= 6) { return 31; }
+        if (jm <= 11) { return 30; }
+        return jalCal(jy).leap === 0 ? 30 : 29;
+    }
+
+    function initJalaliPicker(root) {
+        var hidden = document.querySelector('input[name="' + root.getAttribute('data-jalali-for') + '"]');
+        if (!hidden) { return; }
+
+        var daySel = root.querySelector('[data-jalali="day"]');
+        var monthSel = root.querySelector('[data-jalali="month"]');
+        var yearSel = root.querySelector('[data-jalali="year"]');
+        if (!daySel || !monthSel || !yearSel) { return; }
+
+        function addOption(select, value, text) {
+            var option = document.createElement('option');
+            option.value = String(value);
+            option.textContent = text;
+            select.appendChild(option);
+        }
+
+        // Initial value: the hidden input (edit/postback) or today.
+        var initial;
+        var match = (hidden.value || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (match) {
+            initial = d2j(g2d(+match[1], +match[2], +match[3]));
+        } else {
+            var today = new Date();
+            initial = d2j(g2d(today.getFullYear(), today.getMonth() + 1, today.getDate()));
+        }
+
+        var nowJ = d2j(g2d(new Date().getFullYear(), new Date().getMonth() + 1, new Date().getDate()));
+        var minYear = Math.min(nowJ.jy - 6, initial.jy);
+        var maxYear = Math.max(nowJ.jy + 1, initial.jy);
+
+        function fillYears() {
+            yearSel.innerHTML = '';
+            for (var y = maxYear; y >= minYear; y--) {
+                addOption(yearSel, y, faDigits(y));
+            }
+        }
+
+        function fillMonths() {
+            monthSel.innerHTML = '';
+            for (var m = 1; m <= 12; m++) {
+                addOption(monthSel, m, jalaliMonths[m - 1]);
+            }
+        }
+
+        function fillDays() {
+            var previous = parseInt(daySel.value, 10) || initial.jd;
+            var length = jalaliMonthLength(parseInt(yearSel.value, 10), parseInt(monthSel.value, 10));
+            daySel.innerHTML = '';
+            for (var d = 1; d <= length; d++) {
+                addOption(daySel, d, faDigits(d));
+            }
+            daySel.value = String(Math.min(previous, length));
+        }
+
+        function sync() {
+            var g = d2g(j2d(parseInt(yearSel.value, 10), parseInt(monthSel.value, 10), parseInt(daySel.value, 10)));
+            hidden.value = g.gy + '-' + ('0' + g.gm).slice(-2) + '-' + ('0' + g.gd).slice(-2);
+            // Re-run client validation so the required error clears immediately.
+            if (window.jQuery && hidden.form) {
+                try { jQuery(hidden).valid(); } catch (e) { /* noop */ }
+            }
+        }
+
+        fillYears();
+        yearSel.value = String(initial.jy);
+        fillMonths();
+        monthSel.value = String(initial.jm);
+        fillDays();
+        daySel.value = String(Math.min(initial.jd, daySel.options.length));
+        sync();
+
+        yearSel.addEventListener('change', function () { fillDays(); sync(); });
+        monthSel.addEventListener('change', function () { fillDays(); sync(); });
+        daySel.addEventListener('change', sync);
+    }
+
+    document.querySelectorAll('[data-jalali-for]').forEach(initJalaliPicker);
+
+    // ------------------------------------------------------------------
+    // Bootstrap tooltips for icon-only action buttons
+    // ------------------------------------------------------------------
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (el) {
+        try { new bootstrap.Tooltip(el); } catch (e) { /* noop */ }
+    });
 
     // ------------------------------------------------------------------
     // Notifications: polling, mark read, mark all read

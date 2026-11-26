@@ -72,7 +72,8 @@ $RECYCLE.BIN/
 *.db-wal
 
 # Uploads made at runtime (seeded demo images are committed intentionally)
-# wwwroot/uploads is tracked; add exclusions here if you prefer not to track runtime uploads.
+CampusFind.Web/wwwroot/uploads/items/*
+!CampusFind.Web/wwwroot/uploads/items/seed-*.svg
 
 # Secrets - never commit real credentials
 appsettings.Production.json

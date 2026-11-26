@@ -79,6 +79,8 @@ HOME_HTML=$(curl -s "$BASE/")
 check "homepage hero heading" "چیزی گم کرده‌اید" "$HOME_HTML"
 check "homepage RTL direction" 'dir="rtl"' "$HOME_HTML"
 check "homepage Vazirmatn font" "Vazirmatn" "$HOME_HTML"
+check "homepage persian brand" "گمشده‌یاب" "$HOME_HTML"
+check_absent "old finglish brand removed" "کمپوس" "$HOME_HTML"
 check "homepage stats section" "آیتم منتشرشده" "$HOME_HTML"
 check "homepage recent item (wallet)" "کیف پول چرم مشکی" "$HOME_HTML"
 check "homepage how it works" "چطور کار می‌کند" "$HOME_HTML"
@@ -214,6 +216,96 @@ check "admin user management" "مدیریت کاربران" "$(get "$JAR_ADMIN" 
 check "my claims page" "ادعاهای من" "$(get "$JAR_STUDENT" /Claims/MyClaims)"
 check "notifications page" "اعلان‌ها" "$(get "$JAR_STUDENT" /Notifications)"
 check "admin claim details shows claimant" "ادعاکننده" "$(get "$JAR_ADMIN" /Admin/Claims/Details/3)"
+
+echo ""
+echo "=== 13. Jalali (Shamsi) date picker ==="
+CREATE_HTML=$(get /tmp/cf-new.cookies "/Items/Create")
+check "create page has jalali picker" 'data-jalali-for="EventDate"' "$CREATE_HTML"
+check "jalali day select present" 'data-jalali="day"' "$CREATE_HTML"
+check "jalali month select present" 'data-jalali="month"' "$CREATE_HTML"
+check "jalali year select present" 'data-jalali="year"' "$CREATE_HTML"
+check_absent "gregorian date input removed" 'type="date"' "$CREATE_HTML"
+EDIT_HTML=$(get /tmp/cf-new.cookies "/Items/Edit/19")
+check "edit page has jalali picker" 'data-jalali-for="EventDate"' "$EDIT_HTML"
+check "edit page prefills stored date" 'name="EventDate" value="2026-11-25"' "$EDIT_HTML"
+
+echo "=== 14. Unpublished report preview (owner/admin only) ==="
+check "owner sees own pending report" "هنوز برای عموم منتشر نشده" "$(get /tmp/cf-new.cookies /Items/Details/19)"
+ANON_PENDING=$(curl -s -o /dev/null -w "%{http_code}" "$BASE/Items/Details/19")
+check "anonymous gets 404 for pending report" "404" "$ANON_PENDING"
+OTHER_PENDING=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR_STUDENT" "$BASE/Items/Details/19")
+check "other student gets 404 for pending report" "404" "$OTHER_PENDING"
+ADMIN_PENDING=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR_ADMIN" "$BASE/Items/Details/19")
+check "admin can preview pending report" "200" "$ADMIN_PENDING"
+
+echo "=== 15. Admin home route ==="
+AH_CODE=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR_ADMIN" "$BASE/Admin/Home")
+check "/Admin/Home is reachable (302)" "302" "$AH_CODE"
+AH_REDIRECT=$(curl -s -o /dev/null -w "%{redirect_url}" -b "$JAR_ADMIN" "$BASE/Admin/Home")
+check "/Admin/Home redirects to dashboard" "/Admin/Dashboard" "$AH_REDIRECT"
+
+echo "=== 16. Category management CRUD ==="
+CODE=$(post_with_token "$JAR_ADMIN" "/Admin/Categories/Create" "/Admin/Categories" \
+  --data-urlencode "Name=لوازم آزمایشگاهی تست" \
+  --data-urlencode "Description=وسایل ورزشی گمشده و یافته‌شده")
+check "category created (302)" "302" "$CODE"
+CAT_HTML=$(get "$JAR_ADMIN" /Admin/Categories)
+check "new category listed" "لوازم آزمایشگاهی تست" "$CAT_HTML"
+# Extract the edit-modal id that belongs to the row of the new category
+# (the name appears before its own edit button inside the same <tr>).
+CAT_ID=$(python3 - "$CAT_HTML" <<'PYEOF'
+import re, sys
+html = sys.argv[1]
+pos = html.find('لوازم آزمایشگاهی تست')
+match = re.search(r'editCategoryModal-(\d+)', html[pos:]) if pos >= 0 else None
+print(match.group(1) if match else '')
+PYEOF
+)
+if [ -z "$CAT_ID" ]; then
+  echo "FAIL: could not locate new category id"; FAIL=$((FAIL + 1))
+fi
+CODE=$(post_with_token "$JAR_ADMIN" "/Admin/Categories/Delete/$CAT_ID" "/Admin/Categories")
+check "empty category deleted (302)" "302" "$CODE"
+check_absent "category removed from list" "لوازم آزمایشگاهی تست" "$(get "$JAR_ADMIN" /Admin/Categories)"
+CODE=$(post_with_token "$JAR_ADMIN" "/Admin/Categories/Delete/1" "/Admin/Categories")
+check "delete of used category redirected" "302" "$CODE"
+check "used category delete shows error" "قابل حذف نیست" "$(get "$JAR_ADMIN" /Admin/Categories)"
+
+echo "=== 17. Image upload ==="
+python3 - <<'PYEOF'
+import zlib, struct
+def chunk(t, d):
+    c = struct.pack('>I', len(d)) + t + d
+    return c + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+ihdr = struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)
+idat = zlib.compress(b'\x00\xff\x00\x00')
+png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) + chunk(b'IDAT', idat) + chunk(b'IEND', b'')
+open('/tmp/test-upload.png', 'wb').write(png)
+PYEOF
+CREATE_PAGE=$(get /tmp/cf-new.cookies "/Items/Create")
+TOKEN=$(echo "$CREATE_PAGE" | grep -o '__RequestVerificationToken[^>]*value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
+CODE=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/cf-new.cookies -c /tmp/cf-new.cookies -X POST "$BASE/Items/Create" \
+  -F "__RequestVerificationToken=$TOKEN" \
+  -F "Title=گوشی نویا با عکس آزمایشی" \
+  -F "Description=تست بارگذاری تصویر در گزارش جدید برای اطمینان از کارکرد آپلود." \
+  -F "Type=Found" \
+  -F "CategoryId=1" \
+  -F "Location=کتابخانه مرکزی" \
+  -F "EventDate=2026-11-26" \
+  -F "ImageFile=@/tmp/test-upload.png;type=image/png")
+check "report with image created (302)" "302" "$CODE"
+MYR_HTML=$(get /tmp/cf-new.cookies /Items/MyReports)
+check "uploaded image referenced" "/uploads/items/" "$MYR_HTML"
+if echo "$MYR_HTML" | grep -qE 'uploads/items/[0-9a-f]{32}\.png'; then
+  PASS=$((PASS + 1)); echo "PASS: uploaded image has hashed png path"
+else
+  FAIL=$((FAIL + 1)); echo "FAIL: uploaded image has hashed png path"
+fi
+if ls "$(dirname "$0")/../CampusFind.Web/wwwroot/uploads/items/"*.png >/dev/null 2>&1; then
+  PASS=$((PASS + 1)); echo "PASS: uploaded file stored on disk"
+else
+  FAIL=$((FAIL + 1)); echo "FAIL: uploaded file stored on disk"
+fi
 
 echo ""
 echo "======================================"

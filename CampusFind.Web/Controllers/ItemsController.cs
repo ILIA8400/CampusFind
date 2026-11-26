@@ -76,7 +76,7 @@ public class ItemsController : Controller
     [HttpGet]
     public async Task<IActionResult> Details(int id)
     {
-        var item = await _items.GetPublicItemAsync(id);
+        var item = await _items.GetItemAsync(id);
         if (item is null)
         {
             return NotFound();
@@ -85,6 +85,18 @@ public class ItemsController : Controller
         var isAuthenticated = User.Identity?.IsAuthenticated == true;
         var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? string.Empty;
         var isOwner = isAuthenticated && item.UserId == userId;
+
+        // Unpublished reports (pending review / rejected / closed) are visible
+        // only to their owner and to admins; everyone else gets a 404. This keeps
+        // links from "My reports" working before the item is approved.
+        var isPubliclyVisible = item.Status is ItemStatus.Published
+            or ItemStatus.Claimed
+            or ItemStatus.Returned;
+
+        if (!isPubliclyVisible && !(isOwner || IsAdmin))
+        {
+            return NotFound();
+        }
 
         ClaimStatus? userClaimStatus = null;
         int? userClaimId = null;
@@ -104,6 +116,7 @@ public class ItemsController : Controller
             Item = item,
             IsAuthenticated = isAuthenticated,
             IsOwner = isOwner,
+            IsPreview = !isPubliclyVisible,
             UserClaimStatus = userClaimStatus,
             UserClaimId = userClaimId
         };

@@ -83,23 +83,23 @@
                         <td class="text-muted small">@UiHelpers.FormatDate(user.CreatedAt)</td>
                         <td class="text-end pe-4">
                             <div class="d-inline-flex gap-1">
-                                <a class="btn btn-sm btn-light rounded-3" href="/Admin/Users/Details/@user.Id" title="مشاهده جزئیات">
+                                <a class="btn btn-sm btn-light rounded-3 btn-icon" href="/Admin/Users/Details/@user.Id" title="مشاهده جزئیات" data-bs-toggle="tooltip">
                                     <i class="bi bi-eye"></i>
                                 </a>
                                 @if (!isSelf)
                                 {
                                     <form asp-area="Admin" asp-controller="Users" asp-action="ToggleActive" asp-route-id="@user.Id" method="post" class="d-inline"
                                           data-confirm="حساب @user.FullName @(user.IsActive ? "غیرفعال" : "فعال") شود؟">
-                                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-3"
-                                                title="@(user.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning rounded-3 btn-icon"
+                                                data-bs-toggle="tooltip" title="@(user.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی")">
                                             <i class="bi @(user.IsActive ? "bi-person-x" : "bi-person-check")"></i>
                                         </button>
                                     </form>
                                     <form asp-area="Admin" asp-controller="Users" asp-action="ChangeRole" asp-route-id="@user.Id" method="post" class="d-inline"
                                           data-confirm="نقش @user.FullName به @(role == "Admin" ? "دانشجو" : "مدیر") تغییر کند؟">
                                         <input type="hidden" name="role" value="@(role == "Admin" ? "Student" : "Admin")" />
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3"
-                                                title="تبدیل به @(role == "Admin" ? "دانشجو" : "مدیر")">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3 btn-icon"
+                                                data-bs-toggle="tooltip" title="تبدیل به @(role == "Admin" ? "دانشجو" : "مدیر")">
                                             <i class="bi bi-arrow-left-right"></i>
                                         </button>
                                     </form>
