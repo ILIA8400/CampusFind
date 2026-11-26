@@ -1,0 +1,32 @@
+@{
+    var success = TempData["Success"] as string;
+    var error = TempData["Error"] as string;
+}
+<div class="toast-container position-fixed top-0 start-0 p-3" style="z-index: 1090;">
+    @if (!string.IsNullOrEmpty(success))
+    {
+        <div class="toast cf-toast cf-toast-success align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true"
+             data-delay="5000" data-bs-autohide="true" data-bs-delay="5000">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                    <span>@success</span>
+                </div>
+                <button type="button" class="btn-close me-auto m-2" data-bs-dismiss="toast" aria-label="بستن"></button>
+            </div>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="toast cf-toast cf-toast-error align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true"
+             data-bs-autohide="true" data-bs-delay="8000">
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center gap-2">
+                    <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                    <span>@error</span>
+                </div>
+                <button type="button" class="btn-close me-auto m-2" data-bs-dismiss="toast" aria-label="بستن"></button>
+            </div>
+        </div>
+    }
+</div>

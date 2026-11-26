@@ -1,0 +1,103 @@
+@model CampusFind.Web.ViewModels.Admin.UserDetailsViewModel
+@{
+    ViewData["Title"] = Model.User.FullName;
+    ViewData["PageTitle"] = "جزئیات کاربر";
+    var isSelf = Model.User.Id == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value;
+    var isAdmin = Model.Roles.Contains("Admin");
+}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5 text-center">
+                <span class="avatar avatar-xl d-inline-flex mb-3">@UiHelpers.Initials(Model.User.FullName)</span>
+                <h1 class="h4 fw-bold mb-1">@Model.User.FullName</h1>
+                <p class="text-muted small mb-3" dir="ltr">@Model.User.Email</p>
+                <div class="d-flex justify-content-center gap-2 mb-4">
+                    <span class="badge rounded-pill @(isAdmin ? "bg-danger-subtle text-danger" : "bg-primary-subtle text-primary") px-3 py-2">
+                        <i class="bi @(isAdmin ? "bi-shield-lock" : "bi-mortarboard") me-1"></i>@(isAdmin ? "مدیر" : "دانشجو")
+                    </span>
+                    <span class="badge rounded-pill @(Model.User.IsActive ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary") px-3 py-2">
+                        <i class="bi @(Model.User.IsActive ? "bi-check-circle" : "bi-slash-circle") me-1"></i>@(Model.User.IsActive ? "فعال" : "غیرفعال")
+                    </span>
+                </div>
+                <ul class="list-unstyled detail-meta text-start mb-0">
+                    <li>
+                        <i class="bi bi-card-checklist"></i>
+                        <div><span>شماره دانشجویی</span><strong dir="ltr">@Model.User.StudentNumber</strong></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar3"></i>
+                        <div><span>تاریخ عضویت</span><strong>@UiHelpers.FormatDate(Model.User.CreatedAt)</strong></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-envelope-check"></i>
+                        <div><span>تأیید رایانامه</span><strong>@(Model.User.EmailConfirmed ? "بله" : "خیر")</strong></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="row g-4">
+            <div class="col-sm-6">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-indigo"><i class="bi bi-journal-text"></i></div>
+                    <div>
+                        <div class="stat-value">@Model.ItemCount.Fa()</div>
+                        <div class="stat-label">گزارش آیتم</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-violet"><i class="bi bi-hand-thumbs-up"></i></div>
+                    <div>
+                        <div class="stat-value">@Model.ClaimCount.Fa()</div>
+                        <div class="stat-label">ادعاهای در انتظار</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+                        <h2 class="h6 fw-bold mb-3">عملیات حساب</h2>
+                        @if (isSelf)
+                        {
+                            <div class="alert alert-info small rounded-3 mb-0 d-flex gap-2">
+                                <i class="bi bi-info-circle mt-1"></i>
+                                <span>این حساب خود شماست. مدیران نمی‌توانند حساب خودشان را غیرفعال کنند یا نقشش را تغییر دهند تا بیرون از سامانه نمانند.</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <form asp-area="Admin" asp-controller="Users" asp-action="ToggleActive" asp-route-id="@Model.User.Id" method="post"
+                                      data-confirm="حساب @Model.User.FullName @(Model.User.IsActive ? "غیرفعال" : "فعال") شود؟">
+                                    <button type="submit" class="btn btn-outline-warning rounded-3 px-4">
+                                        <i class="bi bi-person-x me-2"></i>@(Model.User.IsActive ? "غیرفعال‌سازی حساب" : "فعال‌سازی حساب")
+                                    </button>
+                                </form>
+                                <form asp-area="Admin" asp-controller="Users" asp-action="ChangeRole" asp-route-id="@Model.User.Id" method="post"
+                                      data-confirm="نقش @Model.User.FullName به @(isAdmin ? "دانشجو" : "مدیر") تغییر کند؟">
+                                    <input type="hidden" name="role" value="@(isAdmin ? "Student" : "Admin")" />
+                                    <button type="submit" class="btn btn-outline-secondary rounded-3 px-4">
+                                        <i class="bi bi-arrow-left-right me-2"></i>تبدیل به @(isAdmin ? "دانشجو" : "مدیر")
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-light rounded-3 px-4" href="/Admin/Users">
+        <i class="bi bi-arrow-right me-1"></i>بازگشت به کاربران
+    </a>
+</div>

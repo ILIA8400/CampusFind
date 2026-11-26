@@ -1,0 +1,69 @@
+@model CampusFind.Web.ViewModels.Account.ProfileViewModel
+@{
+    ViewData["Title"] = "پروفایل من";
+}
+
+<div class="container py-5 my-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="profile-avatar">
+                    <span class="avatar avatar-lg">@UiHelpers.Initials(Model.FullName)</span>
+                </div>
+                <div>
+                    <h1 class="h3 fw-bold mb-1">پروفایل من</h1>
+                    <p class="text-muted small mb-0">اطلاعات پایانی حساب خود را مدیریت کنید.</p>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary text-danger small mb-3" role="alert"></div>
+
+                    <form asp-action="Profile" method="post" data-loading novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label fw-semibold small"></label>
+                                <div class="input-group has-icon">
+                                    <i class="bi bi-person"></i>
+                                    <input asp-for="FullName" class="form-control form-control-lg" autocomplete="name" />
+                                </div>
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="StudentNumber" class="form-label fw-semibold small"></label>
+                                <div class="input-group has-icon">
+                                    <i class="bi bi-card-checklist"></i>
+                                    <input asp-for="StudentNumber" class="form-control form-control-lg" autocomplete="off" dir="ltr" />
+                                </div>
+                                <span asp-validation-for="StudentNumber" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Email" class="form-label fw-semibold small"></label>
+                                <div class="input-group has-icon">
+                                    <i class="bi bi-envelope"></i>
+                                    <input asp-for="Email" class="form-control form-control-lg bg-light" readonly disabled dir="ltr" />
+                                </div>
+                                <div class="form-text small">نشانی رایانامه قابل تغییر نیست.</div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">تاریخ عضویت</label>
+                                <p class="form-control-plaintext text-muted">@Model.MemberSince</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 pt-3">
+                            <button type="submit" class="btn btn-primary rounded-3 px-4 fw-semibold">
+                                ذخیره تغییرات
+                            </button>
+                            <a class="btn btn-light rounded-3 px-4" asp-controller="Dashboard" asp-action="Index">بازگشت به داشبورد</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

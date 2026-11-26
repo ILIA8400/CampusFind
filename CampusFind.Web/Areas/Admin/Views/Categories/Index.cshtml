@@ -1,0 +1,145 @@
+@model IReadOnlyList<CampusFind.Core.Models.CategoryWithCount>
+@{
+    ViewData["Title"] = "دسته‌بندی‌ها";
+    ViewData["PageTitle"] = "مدیریت دسته‌بندی‌ها";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <p class="text-muted small mb-0">
+        دسته‌بندی‌ها گزارش‌های آیتم‌ها را سازمان‌دهی می‌کنند. دسته‌بندی‌ای که گزارش ثبت‌شده دارد قابل حذف نیست.
+    </p>
+    <button type="button" class="btn btn-primary rounded-3 px-4" data-bs-toggle="modal" data-bs-target="#createCategoryModal">
+        <i class="bi bi-plus-circle me-2"></i>افزودن دسته‌بندی
+    </button>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">دسته‌بندی</th>
+                    <th>توضیحات</th>
+                    <th>گزارش‌های آیتم</th>
+                    <th>تاریخ ایجاد</th>
+                    <th class="text-end pe-4">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-5">
+                            <i class="bi bi-tags fs-3 d-block mb-2 text-muted"></i>
+                            هنوز دسته‌بندی‌ای وجود ندارد. اولین را بسازید.
+                        </td>
+                    </tr>
+                }
+                @foreach (var entry in Model)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="category-icon-badge"><i class="bi @UiHelpers.CategoryIcon(entry.Category.Name)"></i></span>
+                                <span class="fw-semibold">@entry.Category.Name</span>
+                            </div>
+                        </td>
+                        <td class="text-muted small">@entry.Category.Description</td>
+                        <td>
+                            <span class="count-pill">@entry.ItemCount.Fa()</span>
+                        </td>
+                        <td class="text-muted small">@UiHelpers.FormatDate(entry.Category.CreatedAt)</td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-light rounded-3" title="ویرایش"
+                                        data-bs-toggle="modal" data-bs-target="#editCategoryModal-@entry.Category.Id">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                @if (entry.ItemCount == 0)
+                                {
+                                    <form asp-area="Admin" asp-controller="Categories" asp-action="Delete" asp-route-id="@entry.Category.Id" method="post" class="d-inline"
+                                          data-confirm='دسته‌بندی «@entry.Category.Name» حذف شود؟'>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" disabled
+                                            title="دسته‌بندی حاوی آیتم قابل حذف نیست">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Create modal -->
+<div class="modal fade" id="createCategoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">افزودن دسته‌بندی</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="createName">نام</label>
+                        <input type="text" class="form-control" id="createName" name="Name" maxlength="50" required
+                               placeholder="مثلاً: تجهیزات ورزشی" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="createDescription">توضیحات (اختیاری)</label>
+                        <textarea class="form-control" id="createDescription" name="Description" rows="2" maxlength="200"
+                                  placeholder="توضیح کوتاهی درباره وسایلی که در این دسته‌بندی قرار می‌گیرند..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">ایجاد دسته‌بندی</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit modals -->
+@foreach (var entry in Model)
+{
+    <div class="modal fade" id="editCategoryModal-@entry.Category.Id" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <form asp-area="Admin" asp-controller="Categories" asp-action="Edit" method="post">
+                    <input type="hidden" name="Id" value="@entry.Category.Id" />
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold">ویرایش دسته‌بندی</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="editName-@entry.Category.Id">نام</label>
+                            <input type="text" class="form-control" id="editName-@entry.Category.Id" name="Name"
+                                   maxlength="50" required value="@entry.Category.Name" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="editDescription-@entry.Category.Id">توضیحات (اختیاری)</label>
+                            <textarea class="form-control" id="editDescription-@entry.Category.Id" name="Description"
+                                      rows="2" maxlength="200">@entry.Category.Description</textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">انصراف</button>
+                        <button type="submit" class="btn btn-primary rounded-3 px-4">ذخیره تغییرات</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

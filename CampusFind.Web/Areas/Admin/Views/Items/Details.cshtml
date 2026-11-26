@@ -1,0 +1,217 @@
+@model CampusFind.Core.Entities.LostFoundItem
+@{
+    ViewData["Title"] = "آیتم شماره " + Model.Id.Fa();
+    ViewData["PageTitle"] = "جزئیات گزارش آیتم";
+    var claims = (IReadOnlyList<CampusFind.Core.Entities.OwnershipClaim>)ViewData["Claims"]!;
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-4">
+            <div class="detail-image">
+                @if (!string.IsNullOrEmpty(Model.ImagePath))
+                {
+                    <img src="@Model.ImagePath" alt="@Model.Title" />
+                }
+                else
+                {
+                    <div class="item-image-placeholder large">
+                        <i class="bi @UiHelpers.CategoryIcon(Model.Category?.Name)"></i>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h6 fw-bold mb-3">توضیحات</h2>
+                <p class="text-muted mb-0" style="white-space: pre-line;">@Model.Description</p>
+                <hr class="my-4" />
+                <h2 class="h6 fw-bold mb-3">گزارش‌دهنده</h2>
+                <div class="d-flex align-items-center gap-3">
+                    <span class="avatar">@UiHelpers.Initials(Model.User?.FullName)</span>
+                    <div>
+                        <div class="fw-semibold">@Model.User?.FullName</div>
+                        <div class="text-muted small" dir="ltr">@Model.User?.Email · @Model.User?.StudentNumber</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge-type @UiHelpers.ItemTypeClass(Model.Type)">@UiHelpers.ItemTypeLabel(Model.Type)</span>
+                    <span class="badge-status @UiHelpers.ItemStatusClass(Model.Status)">@UiHelpers.ItemStatusLabel(Model.Status)</span>
+                    <span class="text-muted small ms-auto">#@Model.Id.Fa()</span>
+                </div>
+
+                <h1 class="h4 fw-bold mb-4">@Model.Title</h1>
+
+                <ul class="list-unstyled detail-meta mb-4">
+                    <li>
+                        <i class="bi @UiHelpers.CategoryIcon(Model.Category?.Name)"></i>
+                        <div><span>دسته‌بندی</span><strong>@Model.Category?.Name</strong></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-geo-alt"></i>
+                        <div><span>مکان</span><strong>@Model.Location</strong></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-calendar-event"></i>
+                        <div><span>تاریخ رویداد</span><strong>@UiHelpers.FormatDate(Model.EventDate)</strong></div>
+                    </li>
+                    <li>
+                        <i class="bi bi-clock-history"></i>
+                        <div><span>تاریخ ثبت</span><strong>@UiHelpers.FormatDateTime(Model.CreatedAt)</strong></div>
+                    </li>
+                    @if (Model.UpdatedAt.HasValue)
+                    {
+                        <li>
+                            <i class="bi bi-pencil-square"></i>
+                            <div><span>آخرین به‌روزرسانی</span><strong>@UiHelpers.FormatDateTime(Model.UpdatedAt.Value)</strong></div>
+                        </li>
+                    }
+                </ul>
+
+                <h2 class="h6 fw-bold mb-3">عملیات مدیریتی</h2>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (Model.Status is ItemStatus.Pending or ItemStatus.Rejected)
+                    {
+                        <form asp-area="Admin" asp-controller="Items" asp-action="Approve" asp-route-id="@Model.Id" method="post"
+                              data-confirm="این گزارش تأیید شود؟ برای همه قابل مشاهده خواهد شد.">
+                            <button type="submit" class="btn btn-success rounded-3 px-3">
+                                <i class="bi bi-check-lg me-1"></i>تأیید
+                            </button>
+                        </form>
+                    }
+                    @if (Model.Status == ItemStatus.Pending)
+                    {
+                        <a class="btn btn-outline-danger rounded-3 px-3" href="/Admin/Items" data-reject-item="@Model.Id" data-reject-title="@Model.Title">
+                            <i class="bi bi-x-lg me-1"></i>رد
+                        </a>
+                    }
+                    @if (Model.Status == ItemStatus.Published)
+                    {
+                        <form asp-area="Admin" asp-controller="Items" asp-action="Close" asp-route-id="@Model.Id" method="post"
+                              data-confirm="این آیتم بسته شود؟ از مرور عمومی حذف خواهد شد.">
+                            <button type="submit" class="btn btn-secondary rounded-3 px-3">
+                                <i class="bi bi-slash-circle me-1"></i>بستن
+                            </button>
+                        </form>
+                    }
+                    @if (Model.Status == ItemStatus.Claimed)
+                    {
+                        <form asp-area="Admin" asp-controller="Items" asp-action="MarkReturned" asp-route-id="@Model.Id" method="post"
+                              data-confirm="این آیتم به‌عنوان بازگردانده‌شده به صاحبش علامت‌گذاری شود؟">
+                            <button type="submit" class="btn btn-info rounded-3 px-3">
+                                <i class="bi bi-house-heart me-1"></i>ثبت به‌عنوان بازگردانده‌شده
+                            </button>
+                        </form>
+                    }
+                    <a class="btn btn-light rounded-3 px-3" href="/Admin/Items/Edit/@Model.Id">
+                        <i class="bi bi-pencil me-1"></i>ویرایش
+                    </a>
+                    <form asp-area="Admin" asp-controller="Items" asp-action="Delete" asp-route-id="@Model.Id" method="post"
+                          data-confirm="این گزارش برای همیشه حذف شود؟ همه ادعاهای مرتبط با آن نیز حذف خواهند شد.">
+                        <button type="submit" class="btn btn-outline-danger rounded-3 px-3">
+                            <i class="bi bi-trash me-1"></i>حذف
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h2 class="h6 fw-bold mb-0">ادعاهای مالکیت برای این آیتم (@claims.Count.Fa())</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                @if (claims.Count == 0)
+                {
+                    <p class="text-muted small mb-0">هنوز ادعای مالکیتی برای این آیتم ثبت نشده است.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="small text-muted">
+                                    <th>ادعاکننده</th>
+                                    <th>توضیح مالکیت</th>
+                                    <th>وضعیت</th>
+                                    <th>تاریخ ثبت</th>
+                                    <th class="text-end">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in claims)
+                                {
+                                    <tr>
+                                        <td class="small fw-semibold">@claim.User?.FullName</td>
+                                        <td class="small text-muted text-truncate" style="max-width: 380px;">@claim.ProofDescription</td>
+                                        <td><span class="badge-status @UiHelpers.ClaimStatusClass(claim.Status)">@UiHelpers.ClaimStatusLabel(claim.Status)</span></td>
+                                        <td class="text-muted small">@UiHelpers.FormatDate(claim.CreatedAt)</td>
+                                        <td class="text-end">
+                                            <a class="btn btn-sm btn-light rounded-3" href="/Admin/Claims/Details/@claim.Id">بررسی</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-light rounded-3 px-4" href="/Admin/Items">
+        <i class="bi bi-arrow-right me-1"></i>بازگشت به گزارش‌های آیتم‌ها
+    </a>
+</div>
+
+<div class="modal fade" id="rejectItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form asp-area="Admin" asp-controller="Items" asp-action="Reject" method="post" id="rejectItemForm">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">رد گزارش</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">در حال رد کردن <strong id="rejectItemTitle"></strong> هستید.
+                        در صورت تمایل دلیل آن را بنویسید تا گزارش‌دهنده بتواند گزارشش را اصلاح کند.</p>
+                    <textarea class="form-control" name="note" rows="3" maxlength="500"
+                              placeholder="دلیل (اختیاری، در اعلان ذکر می‌شود)..."></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-danger rounded-3 px-4">رد گزارش</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var modal = document.getElementById('rejectItemModal');
+            document.querySelectorAll('[data-reject-item]').forEach(function (btn) {
+                btn.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    var id = btn.getAttribute('data-reject-item');
+                    document.getElementById('rejectItemTitle').textContent = '«' + btn.getAttribute('data-reject-title') + '»';
+                    document.getElementById('rejectItemForm').action = '/Admin/Items/Reject/' + id;
+                    new bootstrap.Modal(modal).show();
+                });
+            });
+        });
+    </script>
+}

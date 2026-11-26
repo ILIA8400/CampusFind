@@ -1,0 +1,122 @@
+@model CampusFind.Web.ViewModels.Account.RegisterViewModel
+@{
+    ViewData["Title"] = "ساخت حساب کاربری";
+}
+
+<div class="auth-page">
+    <div class="container py-5 my-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="auth-card card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 auth-side d-none d-md-flex flex-column justify-content-between p-4 p-lg-5">
+                            <a class="brand-link d-flex align-items-center gap-2 text-white text-decoration-none" asp-controller="Home" asp-action="Index">
+                                <span class="brand-mark light">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="2.4"/>
+                                        <line x1="15.2" y1="15.2" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                                        <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                                <span class="brand-text light">کمپوس<b>فایند</b></span>
+                            </a>
+                            <div>
+                                <h2 class="text-white fw-bold mb-3">به جامعه‌ای بپیوندید که گمشده‌ها را پیدا می‌کند.</h2>
+                                <ul class="list-unstyled auth-perks small">
+                                    <li class="mb-3 d-flex gap-2">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>ثبت وسایل گمشده در کمتر از دو دقیقه</span>
+                                    </li>
+                                    <li class="mb-3 d-flex gap-2">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>انتشار وسایل یافته‌شده و کمک به هم‌دانشکده‌ای‌ها</span>
+                                    </li>
+                                    <li class="mb-3 d-flex gap-2">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>مدیریت گزارش‌ها و ادعاها در یک جا</span>
+                                    </li>
+                                    <li class="d-flex gap-2">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>دریافت اعلان به‌محض وقوع هر رویداد</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <p class="small text-white-50 mb-0">قبلاً حساب ساخته‌اید؟
+                                <a class="text-white fw-semibold text-decoration-none" asp-controller="Account" asp-action="Login">وارد شوید</a>
+                            </p>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="p-4 p-md-5">
+                                <h1 class="h3 fw-bold mb-1">ساخت حساب کاربری</h1>
+                                <p class="text-muted small mb-4">شروع کار فقط چند دقیقه طول می‌کشد.</p>
+
+                                <div asp-validation-summary="ModelOnly" class="validation-summary text-danger small mb-3" role="alert"></div>
+
+                                <form asp-action="Register" method="post" data-loading novalidate>
+                                    <div class="mb-3">
+                                        <label asp-for="FullName" class="form-label fw-semibold small"></label>
+                                        <div class="input-group has-icon">
+                                            <i class="bi bi-person"></i>
+                                            <input asp-for="FullName" class="form-control form-control-lg" placeholder="مثلاً: سارا محمدی" autocomplete="name" />
+                                        </div>
+                                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="StudentNumber" class="form-label fw-semibold small"></label>
+                                        <div class="input-group has-icon">
+                                            <i class="bi bi-card-checklist"></i>
+                                            <input asp-for="StudentNumber" class="form-control form-control-lg" placeholder="مثلاً: 401234567" autocomplete="off" dir="ltr" />
+                                        </div>
+                                        <span asp-validation-for="StudentNumber" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="Email" class="form-label fw-semibold small"></label>
+                                        <div class="input-group has-icon">
+                                            <i class="bi bi-envelope"></i>
+                                            <input asp-for="Email" class="form-control form-control-lg" placeholder="you@university.edu" autocomplete="email" dir="ltr" />
+                                        </div>
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label asp-for="Password" class="form-label fw-semibold small"></label>
+                                            <div class="input-group has-icon">
+                                                <i class="bi bi-lock"></i>
+                                                <input asp-for="Password" class="form-control form-control-lg" autocomplete="new-password" dir="ltr" />
+                                            </div>
+                                            <span asp-validation-for="Password" class="text-danger small"></span>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label asp-for="ConfirmPassword" class="form-label fw-semibold small"></label>
+                                            <div class="input-group has-icon">
+                                                <i class="bi bi-lock-fill"></i>
+                                                <input asp-for="ConfirmPassword" class="form-control form-control-lg" autocomplete="new-password" dir="ltr" />
+                                            </div>
+                                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-text small mb-4">
+                                        رمز عبور باید حداقل ۸ کاراکتر باشد و شامل حرف بزرگ، حرف کوچک، رقم و کاراکتر ویژه (مانند @@) باشد.
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-semibold">
+                                        ساخت حساب کاربری
+                                    </button>
+                                </form>
+
+                                <p class="text-center small text-muted mt-4 mb-0 d-md-none">
+                                    قبلاً حساب ساخته‌اید؟
+                                    <a class="fw-semibold" asp-controller="Account" asp-action="Login">وارد شوید</a>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

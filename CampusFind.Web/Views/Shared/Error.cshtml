@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = ViewData["Title"] ?? "خطا";
+}
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+                <div class="empty-state-icon mx-auto mb-4">
+                    <i class="bi @ViewData["Icon"]"></i>
+                </div>
+                <h1 class="display-6 fw-bold mb-2">@ViewData["Heading"]</h1>
+                <p class="text-muted mb-4">@ViewData["Message"]</p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a class="btn btn-primary rounded-3 px-4" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door me-1"></i>بازگشت به خانه
+                    </a>
+                    <a class="btn btn-outline-secondary rounded-3 px-4" asp-controller="Items" asp-action="Browse">
+                        <i class="bi bi-grid me-1"></i>مرور آیتم‌ها
+                    </a>
+                </div>
+                @if (ViewData["StatusCode"] is int code)
+                {
+                    <p class="text-muted small mt-4 mb-0">کد خطا: @code.Fa()</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

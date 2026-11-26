@@ -1,0 +1,206 @@
+@model CampusFind.Web.ViewModels.Home.HomeIndexViewModel
+@{
+    ViewData["Title"] = "خانه";
+}
+
+<!-- Hero -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center g-5 py-5">
+            <div class="col-lg-6 text-center text-lg-start">
+                <span class="hero-eyebrow mb-3">
+                    <i class="bi bi-geo-alt me-1"></i>سامانه گمشده‌ها و یافته‌های دانشگاه
+                </span>
+                <h1 class="hero-heading mb-3">چیزی گم کرده‌اید؟<br />بیایید پیدایش کنیم.</h1>
+                <p class="hero-subtitle mb-4">
+                    جامعه دانشگاهی شما، متحد شده تا وسایل گمشده راهشان را به خانه پیدا کنند.
+                </p>
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center justify-content-lg-start">
+                    <a class="btn btn-hero-primary btn-lg px-4" asp-controller="Items" asp-action="Create"
+                       asp-route-type="@CampusFind.Core.Enums.ItemType.Lost">
+                        <i class="bi bi-search me-2"></i>ثبت آیتم گمشده
+                    </a>
+                    <a class="btn btn-hero-secondary btn-lg px-4" asp-controller="Items" asp-action="Create"
+                       asp-route-type="@CampusFind.Core.Enums.ItemType.Found">
+                        <i class="bi bi-hand-heart me-2"></i>ثبت آیتم یافته‌شده
+                    </a>
+                </div>
+                <div class="hero-trust d-flex align-items-center justify-content-center justify-content-lg-start gap-2 mt-4 small">
+                    <span class="d-flex align-items-center gap-1"><i class="bi bi-patch-check-fill text-success"></i>رایگان برای دانشجویان و کارکنان</span>
+                    <span class="dot-sep"></span>
+                    <span class="d-flex align-items-center gap-1"><i class="bi bi-people-fill text-primary"></i>مبتنی بر جامعه دانشگاهی</span>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-art mx-auto">
+                    <img src="~/images/hero-illustration.svg" alt="دانشجویان در حال بازگرداندن وسایل گمشده در دانشگاه"
+                         class="img-fluid" width="620" height="520" />
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="stats-band">
+    <div class="container">
+        <div class="row g-3 g-md-4">
+            <div class="col-6 col-lg-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-indigo"><i class="bi bi-box-seam"></i></div>
+                    <div>
+                        <div class="stat-value" data-countup="@Model.Stats.PublishedTotal">۰</div>
+                        <div class="stat-label">آیتم منتشرشده</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-rose"><i class="bi bi-search"></i></div>
+                    <div>
+                        <div class="stat-value" data-countup="@Model.Stats.LostTotal">۰</div>
+                        <div class="stat-label">آیتم گمشده</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-green"><i class="bi bi-hand-thumbs-up"></i></div>
+                    <div>
+                        <div class="stat-value" data-countup="@Model.Stats.FoundTotal">۰</div>
+                        <div class="stat-label">آیتم یافته‌شده</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="stat-card h-100">
+                    <div class="stat-icon tint-cyan"><i class="bi bi-house-heart"></i></div>
+                    <div>
+                        <div class="stat-value" data-countup="@Model.Stats.ReturnedTotal">۰</div>
+                        <div class="stat-label">بازگشته به صاحبش</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recently reported items -->
+<section class="section-pad">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+            <div>
+                <span class="section-eyebrow">تازه‌ترین‌های جامعه دانشگاهی</span>
+                <h2 class="section-title mb-0">آخرین آیتم‌های ثبت‌شده</h2>
+            </div>
+            <a asp-controller="Items" asp-action="Browse" class="btn btn-outline-primary rounded-3 px-4">
+                مشاهده همه آیتم‌ها <i class="bi bi-arrow-left ms-1"></i>
+            </a>
+        </div>
+
+        @if (Model.RecentItems.Count == 0)
+        {
+            <div class="card border-0 shadow-sm rounded-4 bg-white">
+                <partial name="_EmptyState" model='("bi-inbox", "هنوز آیتم منتشرشده‌ای وجود ندارد", "گزارش‌های آیتم پس از تأیید مدیر در این بخش نمایش داده می‌شوند. اولین نفری باشید که آیتم گمشده یا یافته‌شده ثبت می‌کند!", "ثبت آیتم", Url.Action("Create", "Items"))' />
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var item in Model.RecentItems)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <partial name="_ItemCard" model="item" />
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="how-it-works">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="section-eyebrow">به‌طراحی ساده</span>
+            <h2 class="section-title mb-1">چطور کار می‌کند؟</h2>
+            <p class="text-muted mx-auto" style="max-width: 540px;">
+                سه قدم ساده تا رسیدن یک وسیله گمشده به بازوهای صاحبش.
+            </p>
+        </div>
+        <div class="row g-4 position-relative">
+            <div class="col-md-4">
+                <div class="how-card h-100 text-center">
+                    <div class="how-number">۱</div>
+                    <div class="how-icon tint-indigo"><i class="bi bi-megaphone"></i></div>
+                    <h5 class="fw-bold">ثبت آیتم</h5>
+                    <p class="text-muted small mb-0">
+                        کوله‌پشتی‌تان را گم کرده‌اید یا گوشی‌ای در محوطه دانشگاه پیدا کرده‌اید؟ با یک عکس، مکان و تاریخ، در چند ثانیه گزارشش را ثبت کنید.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-card h-100 text-center">
+                    <div class="how-number">۲</div>
+                    <div class="how-icon tint-violet"><i class="bi bi-people"></i></div>
+                    <h5 class="fw-bold">اتصال به جامعه دانشگاهی</h5>
+                    <p class="text-muted small mb-0">
+                        گزارش‌های تأییدشده برای همه منتشر می‌شوند. جست‌وجو کنید، فیلتر کنید و برای وسایل خودتان درخواست مالکیت ثبت کنید.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="how-card h-100 text-center">
+                    <div class="how-number">۳</div>
+                    <div class="how-icon tint-green"><i class="bi bi-house-heart"></i></div>
+                    <h5 class="fw-bold">بازپس‌گیری وسایل</h5>
+                    <p class="text-muted small mb-0">
+                        مدیران سامانه ادعاهای مالکیت را بررسی می‌کنند و وسیله را به صاحب اصلی‌اش می‌رسانند. چه دیدنی خواهد بود!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="section-pad pt-0">
+    <div class="container">
+        <div class="cta-card text-center text-lg-start">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <h3 class="fw-bold mb-2">چیزی برای گزارش دارید؟</h3>
+                    <p class="mb-0 opacity-75">
+                        کمتر از دو دقیقه طول می‌کشد. گزارش شما می‌تواند روز کسی را بسازد.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a class="btn btn-light btn-lg rounded-3 px-4 text-primary fw-semibold" asp-controller="Items" asp-action="Create">
+                        <i class="bi bi-plus-circle me-2"></i>ثبت آیتم
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Animated counters for the stats band (with Persian digits).
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('[data-countup]').forEach(function (el) {
+                var target = parseInt(el.getAttribute('data-countup'), 10) || 0;
+                var duration = 900;
+                var start = null;
+                function step(ts) {
+                    if (!start) { start = ts; }
+                    var progress = Math.min((ts - start) / duration, 1);
+                    var eased = 1 - Math.pow(1 - progress, 3);
+                    el.textContent = Math.round(target * eased).toLocaleString('fa-IR');
+                    if (progress < 1) { requestAnimationFrame(step); }
+                }
+                requestAnimationFrame(step);
+            });
+        });
+    </script>
+}

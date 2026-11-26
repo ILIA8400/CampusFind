@@ -1,0 +1,184 @@
+@model CampusFind.Web.ViewModels.Items.ItemDetailsViewModel
+@{
+    ViewData["Title"] = Model.Item.Title;
+    var item = Model.Item;
+}
+
+<div class="container py-5">
+    <nav aria-label="مسیر" class="small mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" asp-controller="Home" asp-action="Index">خانه</a></li>
+            <li class="breadcrumb-item"><a class="text-muted text-decoration-none" asp-controller="Items" asp-action="Browse">مرور آیتم‌ها</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@item.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="detail-image">
+                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                    {
+                        <img src="@item.ImagePath" alt="@item.Title" />
+                    }
+                    else
+                    {
+                        <div class="item-image-placeholder large">
+                            <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 mt-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h5 fw-bold mb-3">توضیحات</h2>
+                    <p class="text-muted mb-0" style="white-space: pre-line;">@item.Description</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge-type @UiHelpers.ItemTypeClass(item.Type)">
+                            @UiHelpers.ItemTypeLabel(item.Type)
+                        </span>
+                        <span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span>
+                    </div>
+
+                    <h1 class="h3 fw-bold mb-4">@item.Title</h1>
+
+                    <ul class="list-unstyled detail-meta mb-0">
+                        <li>
+                            <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                            <div>
+                                <span>دسته‌بندی</span>
+                                <strong>@item.Category?.Name</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-geo-alt"></i>
+                            <div>
+                                <span>مکان</span>
+                                <strong>@item.Location</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-calendar-event"></i>
+                            <div>
+                                <span>تاریخ @(item.Type == CampusFind.Core.Enums.ItemType.Lost ? "گم‌شدن" : "پیدا‌شدن")</span>
+                                <strong>@UiHelpers.FormatDate(item.EventDate)</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-clock-history"></i>
+                            <div>
+                                <span>تاریخ ثبت گزارش</span>
+                                <strong>@UiHelpers.FormatDate(item.CreatedAt)</strong>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="bi bi-person-circle"></i>
+                            <div>
+                                <span>گزارش‌دهنده</span>
+                                <strong>@item.User?.FullName</strong>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            @if (item.Type == CampusFind.Core.Enums.ItemType.Found && item.Status == CampusFind.Core.Enums.ItemStatus.Published)
+            {
+                <div class="card border-0 shadow-sm rounded-4 claim-card">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div class="empty-state-icon small tint-green mx-auto mb-3">
+                            <i class="bi bi-patch-question"></i>
+                        </div>
+                        <h2 class="h6 fw-bold mb-2">این وسیله مال شماست؟</h2>
+                        @if (!Model.IsAuthenticated)
+                        {
+                            <p class="text-muted small mb-4">برای ثبت ادعای مالکیت برای این آیتم وارد حساب خود شوید.</p>
+                            <a class="btn btn-primary rounded-3 px-4 w-100" asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@Context.Request.Path">
+                                <i class="bi bi-box-arrow-in-left me-2"></i>ورود برای ثبت ادعا
+                            </a>
+                        }
+                        else if (Model.IsOwner)
+                        {
+                            <p class="text-muted small mb-0">این گزارش خود شماست و در انتظار ادعاهای سایر کاربران است.</p>
+                        }
+                        else if (Model.UserClaimStatus != null)
+                        {
+                            <div class="alert alert-info small rounded-3 mb-0 d-flex gap-2 text-start">
+                                <i class="bi bi-info-circle mt-1"></i>
+                                <span>
+                                    شما یک ادعای <strong>@UiHelpers.ClaimStatusLabel(Model.UserClaimStatus.Value)</strong> برای این آیتم دارید.
+                                    @if (Model.UserClaimId is int claimId)
+                                    {
+                                        <a asp-controller="Claims" asp-action="Details" asp-route-id="@claimId">مشاهده ادعا</a>
+                                    }
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-4">
+                                ادعای مالکیت ثبت کنید و توضیح دهید که چرا این وسیله به شما تعلق دارد.
+                                توضیح شما توسط یک مدیر بررسی می‌شود.
+                            </p>
+                            <a class="btn btn-primary btn-lg rounded-3 px-4 w-100 fw-semibold"
+                               asp-controller="Claims" asp-action="Create" asp-route-itemId="@item.Id">
+                                <i class="bi bi-hand-thumbs-up me-2"></i>ثبت ادعای مالکیت
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+            else if (item.Type == CampusFind.Core.Enums.ItemType.Lost)
+            {
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4 p-md-5 text-center">
+                        <div class="empty-state-icon small tint-indigo mx-auto mb-3">
+                            <i class="bi bi-box-arrow-in-down"></i>
+                        </div>
+                        <h2 class="h6 fw-bold mb-2">این وسیله را پیدا کرده‌اید؟</h2>
+                        <p class="text-muted small mb-4">
+                            یک گزارش «یافته‌شده» ثبت کنید تا صاحب وسیله بتواند برای شما درخواست مالکیت ثبت کند.
+                        </p>
+                        @if (Model.IsAuthenticated)
+                        {
+                            <a class="btn btn-primary rounded-3 px-4 w-100"
+                               asp-controller="Items" asp-action="Create" asp-route-type="@CampusFind.Core.Enums.ItemType.Found">
+                                <i class="bi bi-hand-heart me-2"></i>ثبت به‌عنوان یافته‌شده
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-primary rounded-3 px-4 w-100" asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@Context.Request.Path">
+                                <i class="bi bi-box-arrow-in-left me-2"></i>ورود برای ثبت گزارش
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+            else if (item.Status == CampusFind.Core.Enums.ItemStatus.Claimed)
+            {
+                <div class="alert alert-success rounded-4 d-flex gap-2 mb-0">
+                    <i class="bi bi-patch-check-fill mt-1"></i>
+                    <span>یک ادعای مالکیت برای این آیتم تأیید شده است و هماهنگی‌های تحویل در جریان است.</span>
+                </div>
+            }
+            else if (item.Status == CampusFind.Core.Enums.ItemStatus.Returned)
+            {
+                <div class="alert alert-success rounded-4 d-flex gap-2 mb-0">
+                    <i class="bi bi-house-heart-fill mt-1"></i>
+                    <span>خبر خوب: این وسیله قبلاً به صاحبش بازگردانده شده است.</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>

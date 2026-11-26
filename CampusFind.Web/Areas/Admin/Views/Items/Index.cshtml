@@ -1,0 +1,208 @@
+@model CampusFind.Web.ViewModels.Admin.AdminItemsViewModel
+@{
+    ViewData["Title"] = "گزارش‌های آیتم‌ها";
+    ViewData["PageTitle"] = "مدیریت گزارش‌های آیتم‌ها";
+}
+
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="get" action="/Admin/Items">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-lg-4">
+                    <label class="form-label small fw-semibold" for="search">جست‌وجو</label>
+                    <div class="input-group has-icon">
+                        <i class="bi bi-search"></i>
+                        <input type="text" class="form-control" id="search" name="search" value="@Model.Search"
+                               placeholder="جست‌وجو بر اساس عنوان یا مکان..." />
+                    </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="type">نوع</label>
+                    <select class="form-select" id="type" name="type">
+                        <option value="">همه انواع</option>
+                        <option value="Lost" selected="@(Model.Type == ItemType.Lost)">گمشده</option>
+                        <option value="Found" selected="@(Model.Type == ItemType.Found)">یافته‌شده</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="status">وضعیت</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">همه وضعیت‌ها</option>
+                        @foreach (ItemStatus status in Enum.GetValues(typeof(ItemStatus)))
+                        {
+                            <option value="@status" selected="@(Model.Status == status)">@UiHelpers.ItemStatusLabel(status)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                    <label class="form-label small fw-semibold" for="categoryId">دسته‌بندی</label>
+                    <select class="form-select" id="categoryId" name="categoryId">
+                        <option value="">همه دسته‌بندی‌ها</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2 d-grid">
+                    <button type="submit" class="btn btn-primary rounded-3">
+                        <i class="bi bi-funnel me-1"></i>اعمال
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 admin-table">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-4">شناسه</th>
+                    <th>آیتم</th>
+                    <th>نوع</th>
+                    <th>دسته‌بندی</th>
+                    <th>گزارش‌دهنده</th>
+                    <th>تاریخ رویداد</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ ثبت</th>
+                    <th class="text-end pe-4">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Items.Count == 0)
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox fs-3 d-block mb-2 text-muted"></i>
+                            هیچ گزارشی با فیلترهای فعلی مطابقت ندارد.
+                        </td>
+                    </tr>
+                }
+                @foreach (var item in Model.Items.Items)
+                {
+                    <tr>
+                        <td class="ps-4 text-muted small">#@item.Id.Fa()</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="table-thumb">
+                                    @if (!string.IsNullOrEmpty(item.ImagePath))
+                                    {
+                                        <img src="@item.ImagePath" alt="@item.Title" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                                    }
+                                </div>
+                                <div class="min-w-0">
+                                    <a class="fw-semibold text-dark text-decoration-none d-block text-truncate" href="/Admin/Items/Details/@item.Id">@item.Title</a>
+                                    <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i>@item.Location</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge-type @UiHelpers.ItemTypeClass(item.Type)">@UiHelpers.ItemTypeLabel(item.Type)</span></td>
+                        <td class="text-muted small">@item.Category?.Name</td>
+                        <td class="text-muted small">@item.User?.FullName</td>
+                        <td class="text-muted small">@UiHelpers.FormatDate(item.EventDate)</td>
+                        <td><span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span></td>
+                        <td class="text-muted small">@UiHelpers.FormatDate(item.CreatedAt)</td>
+                        <td class="text-end pe-4">
+                            <div class="d-inline-flex gap-1 flex-wrap justify-content-end">
+                                <a class="btn btn-sm btn-light rounded-3" href="/Admin/Items/Details/@item.Id" title="مشاهده">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a class="btn btn-sm btn-light rounded-3" href="/Admin/Items/Edit/@item.Id" title="ویرایش">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                @if (item.Status is ItemStatus.Pending or ItemStatus.Rejected)
+                                {
+                                    <form asp-area="Admin" asp-controller="Items" asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          data-confirm='گزارش «@item.Title» تأیید شود؟ این آیتم برای همه قابل مشاهده خواهد شد.'>
+                                        <button type="submit" class="btn btn-sm btn-outline-success rounded-3" title="تأیید">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                                @if (item.Status == ItemStatus.Pending)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-3" title="رد"
+                                            data-reject-item="@item.Id" data-reject-title="@item.Title">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                }
+                                @if (item.Status == ItemStatus.Published)
+                                {
+                                    <form asp-area="Admin" asp-controller="Items" asp-action="Close" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          data-confirm='گزارش «@item.Title» بسته شود؟ این آیتم از مرور عمومی حذف خواهد شد.'>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-3" title="بستن">
+                                            <i class="bi bi-slash-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                                @if (item.Status == ItemStatus.Claimed)
+                                {
+                                    <form asp-area="Admin" asp-controller="Items" asp-action="MarkReturned" asp-route-id="@item.Id" method="post" class="d-inline"
+                                          data-confirm='«@item.Title» به‌عنوان بازگردانده‌شده به صاحبش علامت‌گذاری شود؟'>
+                                        <button type="submit" class="btn btn-sm btn-outline-info rounded-3" title="ثبت به‌عنوان بازگردانده‌شده">
+                                            <i class="bi bi-house-heart"></i>
+                                        </button>
+                                    </form>
+                                }
+                                <form asp-area="Admin" asp-controller="Items" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                      data-confirm='گزارش «@item.Title» حذف شود؟ این عملیات قابل بازگشت نیست.'>
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pager" model="new CampusFind.Web.ViewModels.Shared.PagerModel(Model.Items.Page, Model.Items.TotalPages)" />
+
+<!-- Reject with note modal -->
+<div class="modal fade" id="rejectItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <form asp-area="Admin" asp-controller="Items" asp-action="Reject" method="post" id="rejectItemForm">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">رد گزارش</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted">در حال رد کردن <strong id="rejectItemTitle"></strong> هستید.
+                        در صورت تمایل دلیل آن را بنویسید تا گزارش‌دهنده بتواند گزارشش را اصلاح کند.</p>
+                    <textarea class="form-control" name="note" rows="3" maxlength="500"
+                              placeholder="دلیل (اختیاری، در اعلان ذکر می‌شود)..."></textarea>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3 px-4" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-danger rounded-3 px-4">رد گزارش</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var modal = document.getElementById('rejectItemModal');
+            document.querySelectorAll('[data-reject-item]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var id = btn.getAttribute('data-reject-item');
+                    document.getElementById('rejectItemTitle').textContent = '«' + btn.getAttribute('data-reject-title') + '»';
+                    document.getElementById('rejectItemForm').action = '/Admin/Items/Reject/' + id;
+                    new bootstrap.Modal(modal).show();
+                });
+            });
+        });
+    </script>
+}

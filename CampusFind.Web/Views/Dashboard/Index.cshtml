@@ -1,0 +1,184 @@
+@model CampusFind.Web.ViewModels.Dashboard.StudentDashboardViewModel
+@{
+    ViewData["Title"] = "داشبورد";
+    var firstName = Model.StudentName.Split(' ').FirstOrDefault() ?? Model.StudentName;
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="section-eyebrow">خوش آمدید، @firstName</span>
+            <h1 class="section-title mb-0">داشبورد شما</h1>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary rounded-3 px-3" asp-controller="Items" asp-action="Create" asp-route-type="@CampusFind.Core.Enums.ItemType.Lost">
+                <i class="bi bi-search me-1"></i>ثبت آیتم گمشده
+            </a>
+            <a class="btn btn-outline-primary rounded-3 px-3" asp-controller="Items" asp-action="Create" asp-route-type="@CampusFind.Core.Enums.ItemType.Found">
+                <i class="bi bi-hand-heart me-1"></i>ثبت آیتم یافته‌شده
+            </a>
+            <a class="btn btn-primary rounded-3 px-3" asp-controller="Items" asp-action="Browse">
+                <i class="bi bi-grid me-1"></i>مرور آیتم‌ها
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 g-md-4 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon tint-indigo"><i class="bi bi-journal-text"></i></div>
+                <div>
+                    <div class="stat-value">@Model.Stats.TotalReports.Fa()</div>
+                    <div class="stat-label">کل گزارش‌های من</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon tint-amber"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="stat-value">@Model.Stats.PendingReports.Fa()</div>
+                    <div class="stat-label">در انتظار تأیید</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon tint-green"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="stat-value">@Model.Stats.PublishedReports.Fa()</div>
+                    <div class="stat-label">منتشرشده</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card h-100">
+                <div class="stat-icon tint-violet"><i class="bi bi-hand-thumbs-up"></i></div>
+                <div>
+                    <div class="stat-value">@Model.Stats.PendingClaims.Fa()</div>
+                    <div class="stat-label">ادعاهای در انتظار من</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">آخرین گزارش‌ها</h2>
+                    <a class="small fw-semibold text-decoration-none" asp-controller="Items" asp-action="MyReports">مشاهده همه <i class="bi bi-arrow-left small"></i></a>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    @if (Model.RecentReports.Count == 0)
+                    {
+                        <partial name="_EmptyState" model='("bi-journal-x", "گزارشی وجود ندارد", "آخرین گزارش‌های گمشده و یافته شما در این بخش نمایش داده می‌شوند.", "ثبت گزارش", Url.Action("Create", "Items"))' />
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var item in Model.RecentReports)
+                            {
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="table-thumb">
+                                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                                        {
+                                            <img src="@item.ImagePath" alt="@item.Title" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <a class="fw-semibold text-dark text-decoration-none d-block text-truncate" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id">@item.Title</a>
+                                        <span class="text-muted small">@UiHelpers.ItemTypeLabel(item.Type) · @UiHelpers.FormatDate(item.CreatedAt)</span>
+                                    </div>
+                                    <span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">آخرین ادعاها</h2>
+                    <a class="small fw-semibold text-decoration-none" asp-controller="Claims" asp-action="MyClaims">مشاهده همه <i class="bi bi-arrow-left small"></i></a>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    @if (Model.RecentClaims.Count == 0)
+                    {
+                        <partial name="_EmptyState" model='("bi-hand-thumbs-down", "هنوز ادعایی ندارید", "وقتی برای یک آیتم یافته‌شده ادعای مالکیت ثبت کنید، در این بخش نمایش داده می‌شود.", "مرور آیتم‌ها", Url.Action("Browse", "Items"))' />
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-column gap-3">
+                            @foreach (var claim in Model.RecentClaims)
+                            {
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="table-thumb">
+                                        @if (!string.IsNullOrEmpty(claim.Item?.ImagePath))
+                                        {
+                                            <img src="@claim.Item.ImagePath" alt="@claim.Item.Title" />
+                                        }
+                                        else
+                                        {
+                                            <i class="bi @UiHelpers.CategoryIcon(claim.Item?.Category?.Name)"></i>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1 min-w-0">
+                                        <a class="fw-semibold text-dark text-decoration-none d-block text-truncate" asp-controller="Claims" asp-action="Details" asp-route-id="@claim.Id">@claim.Item?.Title</a>
+                                        <span class="text-muted small">ثبت ادعا در @UiHelpers.FormatDate(claim.CreatedAt)</span>
+                                    </div>
+                                    <span class="badge-status @UiHelpers.ClaimStatusClass(claim.Status)">@UiHelpers.ClaimStatusLabel(claim.Status)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                    <h2 class="h6 fw-bold mb-0">آخرین اعلان‌ها</h2>
+                    <a class="small fw-semibold text-decoration-none" asp-controller="Notifications" asp-action="Index">مشاهده همه <i class="bi bi-arrow-left small"></i></a>
+                </div>
+                <div class="card-body px-4 pb-4">
+                    @if (Model.RecentNotifications.Count == 0)
+                    {
+                        <div class="empty-state text-center py-4">
+                            <div class="empty-state-icon small mx-auto mb-2"><i class="bi bi-bell-slash"></i></div>
+                            <p class="text-muted small mb-0">هنوز اعلانی ندارید.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row g-3">
+                            @foreach (var notification in Model.RecentNotifications)
+                            {
+                                <div class="col-md-6">
+                                    <div class="notification-row @(notification.IsRead ? "" : "unread")">
+                                        <div class="notification-dot"></div>
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div class="d-flex justify-content-between gap-2">
+                                                <span class="fw-semibold small">@notification.Title</span>
+                                                <span class="text-muted small text-nowrap">@UiHelpers.TimeAgo(notification.CreatedAt)</span>
+                                            </div>
+                                            <p class="text-muted small mb-0 text-truncate">@notification.Message</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

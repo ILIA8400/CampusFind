@@ -1,0 +1,262 @@
+@model CampusFind.Web.ViewModels.Admin.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "داشبورد مدیریت";
+    ViewData["PageTitle"] = "داشبورد مدیریت";
+}
+
+<div class="row g-3 g-md-4 mb-4">
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-indigo"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.TotalUsers.Fa()</div>
+                <div class="stat-label">کل کاربران</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-slate"><i class="bi bi-box-seam"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.TotalItems.Fa()</div>
+                <div class="stat-label">گزارش آیتم‌ها</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-amber"><i class="bi bi-hourglass-split"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.PendingItems.Fa()</div>
+                <div class="stat-label">در انتظار تأیید</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-green"><i class="bi bi-check2-circle"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.PublishedItems.Fa()</div>
+                <div class="stat-label">آیتم‌های منتشرشده</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-violet"><i class="bi bi-hand-thumbs-up"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.PendingClaims.Fa()</div>
+                <div class="stat-label">ادعاهای در انتظار</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-2">
+        <div class="stat-card h-100">
+            <div class="stat-icon tint-cyan"><i class="bi bi-house-heart"></i></div>
+            <div>
+                <div class="stat-value">@Model.Stats.ReturnedItems.Fa()</div>
+                <div class="stat-label">بازگردانده‌شده</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h2 class="h6 fw-bold mb-0">توزیع وضعیت آیتم‌ها</h2>
+            </div>
+            <div class="card-body px-4 pb-4 d-flex justify-content-center">
+                <div class="chart-box">
+                    <canvas id="statusChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h2 class="h6 fw-bold mb-0">گمشده در مقابل یافته‌شده</h2>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <div class="chart-box wide">
+                    <canvas id="typeChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">آخرین گزارش‌های آیتم‌ها</h2>
+                <a class="small fw-semibold text-decoration-none" href="/Admin/Items">مشاهده همه <i class="bi bi-arrow-left small"></i></a>
+            </div>
+            <div class="card-body px-4 pb-4">
+                @if (Model.RecentItems.Count == 0)
+                {
+                    <p class="text-muted small mb-0">هنوز گزارش آیتمی ثبت نشده است.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="small text-muted">
+                                    <th>آیتم</th>
+                                    <th>وضعیت</th>
+                                    <th class="text-end">تاریخ ثبت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.RecentItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a class="fw-semibold text-dark text-decoration-none small" href="/Admin/Items/Details/@item.Id">@item.Title</a>
+                                            <span class="badge-type @UiHelpers.ItemTypeClass(item.Type) ms-1">@UiHelpers.ItemTypeLabel(item.Type)</span>
+                                        </td>
+                                        <td><span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span></td>
+                                        <td class="text-muted small text-end">@UiHelpers.FormatDate(item.CreatedAt)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h2 class="h6 fw-bold mb-0">آخرین ادعاهای مالکیت</h2>
+                <a class="small fw-semibold text-decoration-none" href="/Admin/Claims">مشاهده همه <i class="bi bi-arrow-left small"></i></a>
+            </div>
+            <div class="card-body px-4 pb-4">
+                @if (Model.RecentClaims.Count == 0)
+                {
+                    <p class="text-muted small mb-0">هنوز ادعای مالکیتی ثبت نشده است.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="small text-muted">
+                                    <th>ادعاکننده</th>
+                                    <th>آیتم</th>
+                                    <th>وضعیت</th>
+                                    <th class="text-end">تاریخ ثبت</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var claim in Model.RecentClaims)
+                                {
+                                    <tr>
+                                        <td class="small fw-semibold">@claim.User?.FullName</td>
+                                        <td>
+                                            <a class="text-dark text-decoration-none small" href="/Admin/Claims/Details/@claim.Id">@claim.Item?.Title</a>
+                                        </td>
+                                        <td><span class="badge-status @UiHelpers.ClaimStatusClass(claim.Status)">@UiHelpers.ClaimStatusLabel(claim.Status)</span></td>
+                                        <td class="text-muted small text-end">@UiHelpers.FormatDate(claim.CreatedAt)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Chart.defaults.font.family = 'Vazirmatn, Tahoma, sans-serif';
+
+            var persianStatusLabels = {
+                'Pending': 'در انتظار تأیید',
+                'Published': 'منتشرشده',
+                'Rejected': 'ردشده',
+                'Claimed': 'مطالبه‌شده',
+                'Returned': 'بازگردانده‌شده',
+                'Closed': 'بسته‌شده'
+            };
+
+            var statusData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.StatusDistribution.ToDictionary(s => s.Status, s => s.Count)));
+            var statusColors = {
+                'Pending': '#f59e0b',
+                'Published': '#16a34a',
+                'Rejected': '#dc2626',
+                'Claimed': '#8b5cf6',
+                'Returned': '#0891b2',
+                'Closed': '#64748b'
+            };
+
+            var statusLabels = Object.keys(statusData);
+            var statusValues = statusLabels.map(function (k) { return statusData[k]; });
+            var statusPalette = statusLabels.map(function (k) { return statusColors[k] || '#94a3b8'; });
+            var statusTexts = statusLabels.map(function (k) { return persianStatusLabels[k] || k; });
+
+            var statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusTexts,
+                        datasets: [{
+                            data: statusValues,
+                            backgroundColor: statusPalette,
+                            borderWidth: 3,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        cutout: '62%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, padding: 14, font: { family: 'Vazirmatn, Tahoma, sans-serif', size: 12 } } }
+                        }
+                    }
+                });
+            }
+
+            var typeCtx = document.getElementById('typeChart');
+            if (typeCtx) {
+                new Chart(typeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['گمشده', 'یافته‌شده'],
+                        datasets: [{
+                            label: 'گزارش‌ها',
+                            data: [@Model.LostCount, @Model.FoundCount],
+                            backgroundColor: ['#f43f5e', '#16a34a'],
+                            borderRadius: 10,
+                            maxBarThickness: 90
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0, font: { family: 'Vazirmatn, Tahoma, sans-serif' } }, grid: { color: '#eef1f6' } },
+                            x: { grid: { display: false }, ticks: { font: { family: 'Vazirmatn, Tahoma, sans-serif', size: 13 } } }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+}

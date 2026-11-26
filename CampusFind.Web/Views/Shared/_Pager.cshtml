@@ -1,0 +1,50 @@
+@model CampusFind.Web.ViewModels.Shared.PagerModel
+@{
+    // Rebuild the current query string without the page parameter so filters survive paging.
+    string PageUrl(int pageNumber)
+    {
+        var pairs = new List<string>();
+        foreach (var key in Context.Request.Query.Keys)
+        {
+            if (key.Equals("page", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            foreach (var value in Context.Request.Query[key])
+            {
+                pairs.Add($"{Uri.EscapeDataString(key)}={Uri.EscapeDataString(value ?? string.Empty)}");
+            }
+        }
+
+        pairs.Add($"page={pageNumber}");
+        return "?" + string.Join("&", pairs);
+    }
+
+    var start = Math.Max(1, Model.Page - 2);
+    var end = Math.Min(Model.TotalPages, start + 4);
+    start = Math.Max(1, end - 4);
+}
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="صفحه‌بندی" class="mt-4">
+        <ul class="pagination pagination-modern justify-content-center flex-wrap mb-0">
+            <li class="page-item @(Model.Page <= 1 ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page - 1)" aria-label="صفحه قبل">
+                    <i class="bi bi-chevron-right small"></i>
+                </a>
+            </li>
+            @for (var p = start; p <= end; p++)
+            {
+                <li class="page-item @(p == Model.Page ? "active" : "")">
+                    <a class="page-link" href="@PageUrl(p)">@p.Fa()</a>
+                </li>
+            }
+            <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@PageUrl(Model.Page + 1)" aria-label="صفحه بعد">
+                    <i class="bi bi-chevron-left small"></i>
+                </a>
+            </li>
+        </ul>
+    </nav>
+}

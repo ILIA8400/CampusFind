@@ -1,0 +1,101 @@
+@model CampusFind.Core.Entities.OwnershipClaim
+@{
+    ViewData["Title"] = "ادعای شماره " + Model.Id.Fa();
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="مسیر" class="small mb-3">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a class="text-muted text-decoration-none" asp-controller="Claims" asp-action="MyClaims">ادعاهای من</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">ادعای شماره @Model.Id.Fa()</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                        <div>
+                            <span class="section-eyebrow">ادعای مالکیت شماره @Model.Id.Fa()</span>
+                            <h1 class="h3 fw-bold mb-0">@Model.Item?.Title</h1>
+                        </div>
+                        <span class="badge-status @UiHelpers.ClaimStatusClass(Model.Status)">@UiHelpers.ClaimStatusLabel(Model.Status)</span>
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-5">
+                            <a asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId" class="d-block text-decoration-none">
+                                <div class="detail-image small rounded-4 overflow-hidden">
+                                    @if (!string.IsNullOrEmpty(Model.Item?.ImagePath))
+                                    {
+                                        <img src="@Model.Item.ImagePath" alt="@Model.Item.Title" />
+                                    }
+                                    else
+                                    {
+                                        <div class="item-image-placeholder large">
+                                            <i class="bi @UiHelpers.CategoryIcon(Model.Item?.Category?.Name)"></i>
+                                        </div>
+                                    }
+                                </div>
+                            </a>
+                        </div>
+                        <div class="col-md-7">
+                            <ul class="list-unstyled detail-meta mb-0">
+                                <li>
+                                    <i class="bi bi-tag"></i>
+                                    <div><span>دسته‌بندی</span><strong>@Model.Item?.Category?.Name</strong></div>
+                                </li>
+                                <li>
+                                    <i class="bi bi-geo-alt"></i>
+                                    <div><span>مکان</span><strong>@Model.Item?.Location</strong></div>
+                                </li>
+                                <li>
+                                    <i class="bi bi-calendar-event"></i>
+                                    <div><span>تاریخ پیدا شدن</span><strong>@UiHelpers.FormatDate(Model.Item!.EventDate)</strong></div>
+                                </li>
+                                <li>
+                                    <i class="bi bi-clock-history"></i>
+                                    <div><span>تاریخ ثبت ادعا</span><strong>@UiHelpers.FormatDate(Model.CreatedAt)</strong></div>
+                                </li>
+                                @if (Model.ReviewedAt.HasValue)
+                                {
+                                    <li>
+                                        <i class="bi bi-clipboard-check"></i>
+                                        <div><span>تاریخ بررسی</span><strong>@UiHelpers.FormatDateTime(Model.ReviewedAt.Value)</strong></div>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h6 fw-bold mb-3">توضیح مالکیت شما</h2>
+                    <p class="text-muted mb-0" style="white-space: pre-line;">@Model.ProofDescription</p>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.AdminNote))
+            {
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="h6 fw-bold mb-3">یادداشت مدیر</h2>
+                        <div class="admin-note p-3 rounded-3 mb-0">@Model.AdminNote</div>
+                    </div>
+                </div>
+            }
+
+            <div class="d-flex gap-2">
+                <a class="btn btn-light rounded-3 px-4" asp-controller="Claims" asp-action="MyClaims">
+                    <i class="bi bi-arrow-right me-1"></i>بازگشت به ادعاهای من
+                </a>
+                <a class="btn btn-outline-primary rounded-3 px-4" asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId">
+                    مشاهده آیتم
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

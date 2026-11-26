@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "دسترسی غیرمجاز";
+}
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 text-center p-5">
+                <div class="empty-state-icon danger mx-auto mb-4">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h1 class="display-6 fw-bold mb-2">دسترسی غیرمجاز</h1>
+                <p class="text-muted mb-4">
+                    شما اجازه مشاهده این صفحه را ندارید.
+                    اگر فکر می‌کنید این یک اشتباه است، لطفاً با مدیریت دانشگاه تماس بگیرید.
+                </p>
+                <div class="d-flex gap-2 justify-content-center">
+                    <a class="btn btn-primary rounded-3 px-4" asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-house-door me-1"></i>بازگشت به خانه
+                    </a>
+                    <a class="btn btn-outline-secondary rounded-3 px-4" asp-controller="Dashboard" asp-action="Index">
+                        <i class="bi bi-speedometer2 me-1"></i>داشبورد من
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+@model CampusFind.Core.Models.PagedResult<CampusFind.Core.Entities.LostFoundItem>
+@{
+    ViewData["Title"] = "گزارش‌های من";
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="section-eyebrow">فعالیت‌های شما</span>
+            <h1 class="section-title mb-0">گزارش‌های من</h1>
+        </div>
+        <a class="btn btn-primary rounded-3 px-4" asp-controller="Items" asp-action="Create">
+            <i class="bi bi-plus-circle me-2"></i>گزارش جدید
+        </a>
+    </div>
+
+    @if (Model.Items.Count == 0)
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <partial name="_EmptyState" model='("bi-journal-x", "هنوز گزارشی ندارید", "تا این لحظه هیچ گزارش گمشده یا یافته‌ای ثبت نکرده‌اید. به‌محض ثبت، گزارش‌ها همراه با وضعیتشان در این بخش نمایش داده می‌شوند.", "ثبت اولین گزارش", Url.Action("Create", "Items"))' />
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">آیتم</th>
+                            <th>نوع</th>
+                            <th>دسته‌بندی</th>
+                            <th>تاریخ ثبت</th>
+                            <th>وضعیت</th>
+                            <th class="text-end pe-4">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            var canModify = CampusFind.Core.Models.ItemRules.CanUserModify(item, User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value, isAdmin);
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="table-thumb">
+                                            @if (!string.IsNullOrEmpty(item.ImagePath))
+                                            {
+                                                <img src="@item.ImagePath" alt="@item.Title" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                                            }
+                                        </div>
+                                        <div>
+                                            <a class="fw-semibold text-dark text-decoration-none" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id">@item.Title</a>
+                                            <div class="text-muted small"><i class="bi bi-geo-alt me-1"></i>@item.Location</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge-type @UiHelpers.ItemTypeClass(item.Type)">@UiHelpers.ItemTypeLabel(item.Type)</span>
+                                </td>
+                                <td class="text-muted small">@item.Category?.Name</td>
+                                <td class="text-muted small">@UiHelpers.FormatDate(item.CreatedAt)</td>
+                                <td><span class="badge-status @UiHelpers.ItemStatusClass(item.Status)">@UiHelpers.ItemStatusLabel(item.Status)</span></td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-1">
+                                        <a class="btn btn-sm btn-light rounded-3" asp-controller="Items" asp-action="Details" asp-route-id="@item.Id" title="مشاهده">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        @if (canModify)
+                                        {
+                                            <a class="btn btn-sm btn-light rounded-3" asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id" title="ویرایش">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form asp-controller="Items" asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                                  data-confirm='گزارش «@item.Title» حذف شود؟ این عملیات قابل بازگشت نیست.'>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="حذف">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <partial name="_Pager" model="new CampusFind.Web.ViewModels.Shared.PagerModel(Model.Page, Model.TotalPages)" />
+    }
+</div>

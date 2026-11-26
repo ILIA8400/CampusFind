@@ -1,0 +1,69 @@
+@model IReadOnlyList<CampusFind.Core.Entities.OwnershipClaim>
+@{
+    ViewData["Title"] = "ادعاهای من";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="section-eyebrow">درخواست‌های مالکیت</span>
+            <h1 class="section-title mb-0">ادعاهای من</h1>
+        </div>
+        <a class="btn btn-primary rounded-3 px-4" asp-controller="Items" asp-action="Browse">
+            <i class="bi bi-grid me-2"></i>مرور آیتم‌های یافته‌شده
+        </a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <partial name="_EmptyState" model='("bi-hand-thumbs-up", "هنوز ادعایی ندارید", "وقتی یکی از وسایل خود را در فهرست یافته‌شده‌ها ببینید، برایش ادعای مالکیت ثبت کنید و از همین‌جا پیگیرش باشید.", "مرور آیتم‌ها", Url.Action("Browse", "Items"))' />
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var claim in Model)
+            {
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4 h-100 claim-list-card">
+                        <div class="card-body p-4">
+                            <div class="d-flex gap-3">
+                                <div class="table-thumb large">
+                                    @if (!string.IsNullOrEmpty(claim.Item?.ImagePath))
+                                    {
+                                        <img src="@claim.Item.ImagePath" alt="@claim.Item.Title" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi @UiHelpers.CategoryIcon(claim.Item?.Category?.Name)"></i>
+                                    }
+                                </div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <a class="fw-semibold text-dark text-decoration-none" asp-controller="Claims" asp-action="Details" asp-route-id="@claim.Id">@claim.Item?.Title</a>
+                                        <span class="badge-status @UiHelpers.ClaimStatusClass(claim.Status)">@UiHelpers.ClaimStatusLabel(claim.Status)</span>
+                                    </div>
+                                    <p class="text-muted small mb-2">
+                                        <i class="bi bi-geo-alt me-1"></i>@claim.Item?.Location · ثبت ادعا در @UiHelpers.FormatDate(claim.CreatedAt)
+                                    </p>
+                                    @if (!string.IsNullOrEmpty(claim.AdminNote))
+                                    {
+                                        <div class="admin-note small">
+                                            <i class="bi bi-chat-left-text me-1"></i>@claim.AdminNote
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-0 px-4 pb-4 pt-0">
+                            <a class="btn btn-sm btn-light rounded-3 px-3" asp-controller="Claims" asp-action="Details" asp-route-id="@claim.Id">
+                                مشاهده جزئیات <i class="bi bi-arrow-left ms-1 small"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

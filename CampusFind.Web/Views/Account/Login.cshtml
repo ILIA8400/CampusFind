@@ -1,0 +1,89 @@
+@model CampusFind.Web.ViewModels.Account.LoginViewModel
+@{
+    ViewData["Title"] = "ورود به حساب";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+
+<div class="auth-page">
+    <div class="container py-5 my-4">
+        <div class="row justify-content-center">
+            <div class="col-md-9 col-lg-7">
+                <div class="auth-card card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="row g-0">
+                        <div class="col-md-5 auth-side d-none d-md-flex flex-column justify-content-between p-4 p-lg-5">
+                            <a class="brand-link d-flex align-items-center gap-2 text-white text-decoration-none" asp-controller="Home" asp-action="Index">
+                                <span class="brand-mark light">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-width="2.4"/>
+                                        <line x1="15.2" y1="15.2" x2="21" y2="21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                                        <circle cx="10" cy="10" r="2.2" fill="currentColor"/>
+                                    </svg>
+                                </span>
+                                <span class="brand-text light">کمپوس<b>فایند</b></span>
+                            </a>
+                            <div>
+                                <h2 class="text-white fw-bold mb-3">خوش برگشتید!</h2>
+                                <p class="small text-white-50 mb-0">
+                                    وارد شوید تا گزارش‌هایتان را دنبال کنید، ادعاهایتان را مدیریت کنید و اعلان‌هایتان را ببینید.
+                                </p>
+                            </div>
+                            <p class="small text-white-50 mb-0">تازه با کمپوس‌فایند آشنا شده‌اید؟
+                                <a class="text-white fw-semibold text-decoration-none" asp-controller="Account" asp-action="Register">ساخت حساب کاربری</a>
+                            </p>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="p-4 p-md-5">
+                                <h1 class="h3 fw-bold mb-1">ورود به حساب</h1>
+                                <p class="text-muted small mb-4">نشانی رایانامه و رمز عبور خود را وارد کنید.</p>
+
+                                <div asp-validation-summary="ModelOnly" class="validation-summary text-danger small mb-3" role="alert"></div>
+
+                                <form asp-action="Login" method="post" data-loading novalidate>
+                                    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+                                    <div class="mb-3">
+                                        <label asp-for="Email" class="form-label fw-semibold small"></label>
+                                        <div class="input-group has-icon">
+                                            <i class="bi bi-envelope"></i>
+                                            <input asp-for="Email" class="form-control form-control-lg" placeholder="you@university.edu" autocomplete="email" autofocus dir="ltr" />
+                                        </div>
+                                        <span asp-validation-for="Email" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label asp-for="Password" class="form-label fw-semibold small"></label>
+                                        <div class="input-group has-icon">
+                                            <i class="bi bi-lock"></i>
+                                            <input asp-for="Password" class="form-control form-control-lg" autocomplete="current-password" dir="ltr" />
+                                        </div>
+                                        <span asp-validation-for="Password" class="text-danger small"></span>
+                                    </div>
+
+                                    <div class="form-check mb-4">
+                                        <input asp-for="RememberMe" class="form-check-input" />
+                                        <label asp-for="RememberMe" class="form-check-label small"></label>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-3 fw-semibold">
+                                        ورود
+                                    </button>
+                                </form>
+
+                                <p class="text-center small text-muted mt-4 mb-0 d-md-none">
+                                    تازه با کمپوس‌فایند آشنا شده‌اید؟
+                                    <a class="fw-semibold" asp-controller="Account" asp-action="Register">ساخت حساب کاربری</a>
+                                </p>
+
+                                <div class="demo-credentials mt-4 p-3 rounded-3 small">
+                                    <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>حساب‌های نمایشی</div>
+                                    <div class="text-muted">مدیر: <code>admin@campusfind.local</code> / <code>Admin@12345</code></div>
+                                    <div class="text-muted">دانشجو: <code>john@campusfind.local</code> / <code>Student@12345</code></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

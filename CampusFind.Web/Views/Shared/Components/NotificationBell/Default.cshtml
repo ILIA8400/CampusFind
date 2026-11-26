@@ -1,0 +1,42 @@
+@model CampusFind.Web.ViewModels.Notifications.NotificationBellViewModel
+@{
+    var hasUnread = Model.UnreadCount > 0;
+}
+<div class="dropdown notification-bell">
+    <button class="btn bell-btn dropdown-toggle" type="button" data-bs-toggle="dropdown"
+            aria-expanded="false" aria-label="اعلان‌ها" id="notificationBellBtn">
+        <i class="bi bi-bell"></i>
+        <span class="bell-count @(hasUnread ? "" : "d-none")" id="notificationBadge">@Model.UnreadCount.Fa()</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-menu shadow-lg border-0 rounded-4">
+        <div class="d-flex justify-content-between align-items-center px-3 pt-3 pb-2">
+            <span class="fw-bold small">اعلان‌ها</span>
+            <a class="small fw-semibold text-decoration-none" asp-controller="Notifications" asp-action="Index">مشاهده همه</a>
+        </div>
+        <hr class="dropdown-divider" />
+        @if (Model.Recent.Count == 0)
+        {
+            <div class="px-3 py-4 text-center">
+                <i class="bi bi-bell-slash text-muted fs-4 d-block mb-2"></i>
+                <span class="text-muted small">هیچ اعلان جدیدی ندارید!</span>
+            </div>
+        }
+        else
+        {
+            @foreach (var notification in Model.Recent)
+            {
+                var link = UiHelpers.NotificationLink(notification);
+                <a href="@(link ?? "#")" class="notification-dropdown-item d-block px-3 py-2 text-decoration-none">
+                    <div class="d-flex gap-2">
+                        <span class="notification-dot small mt-1 @(notification.IsRead ? "opacity-0" : "")"></span>
+                        <span class="min-w-0">
+                            <span class="d-block small fw-semibold text-dark text-truncate">@notification.Title</span>
+                            <span class="d-block text-muted x-small text-truncate">@notification.Message</span>
+                            <span class="d-block text-muted x-small">@UiHelpers.TimeAgo(notification.CreatedAt)</span>
+                        </span>
+                    </div>
+                </a>
+            }
+        }
+    </div>
+</div>

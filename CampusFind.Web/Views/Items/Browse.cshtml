@@ -1,0 +1,109 @@
+@model CampusFind.Web.ViewModels.Items.BrowseViewModel
+@{
+    ViewData["Title"] = "مرور آیتم‌ها";
+    var hasFilters = !string.IsNullOrWhiteSpace(Model.Search) || Model.Type != null
+        || Model.CategoryId != null || !string.IsNullOrWhiteSpace(Model.Location)
+        || Model.Sort == "oldest";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="section-eyebrow">گزارش‌های جامعه دانشگاهی</span>
+            <h1 class="section-title mb-0">مرور آیتم‌ها</h1>
+        </div>
+        <a class="btn btn-primary rounded-3 px-4" asp-controller="Items" asp-action="Create">
+            <i class="bi bi-plus-circle me-2"></i>ثبت آیتم
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-3 p-md-4">
+            <form asp-action="Browse" method="get" id="browseFilters">
+                <div class="row g-3 align-items-end">
+                    <div class="col-12 col-lg-4">
+                        <label class="form-label small fw-semibold" for="search">جست‌وجو</label>
+                        <div class="input-group has-icon">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control form-control-lg" id="search" name="search"
+                                   value="@Model.Search" placeholder="جست‌وجو بر اساس عنوان یا توضیحات..." />
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-2">
+                        <label class="form-label small fw-semibold" for="type">نوع</label>
+                        <select class="form-select form-select-lg" id="type" name="type">
+                            <option value="">همه انواع</option>
+                            <option value="Lost" selected="@(Model.Type == CampusFind.Core.Enums.ItemType.Lost)">گمشده</option>
+                            <option value="Found" selected="@(Model.Type == CampusFind.Core.Enums.ItemType.Found)">یافته‌شده</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <label class="form-label small fw-semibold" for="categoryId">دسته‌بندی</label>
+                        <select class="form-select form-select-lg" id="categoryId" name="categoryId">
+                            <option value="">همه دسته‌بندی‌ها</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <label class="form-label small fw-semibold" for="location">مکان</label>
+                        <select class="form-select form-select-lg" id="location" name="location">
+                            <option value="">همه مکان‌ها</option>
+                            @foreach (var location in Model.Locations)
+                            {
+                                <option value="@location" selected="@(Model.Location == location)">@location</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-2">
+                        <label class="form-label small fw-semibold" for="sort">مرتب‌سازی</label>
+                        <select class="form-select form-select-lg" id="sort" name="sort">
+                            <option value="newest" selected="@(Model.Sort != "oldest")">جدیدترین</option>
+                            <option value="oldest" selected="@(Model.Sort == "oldest")">قدیمی‌ترین</option>
+                        </select>
+                    </div>
+                    <div class="col-6 col-lg-2 d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-3">
+                            <i class="bi bi-funnel me-1"></i>اعمال
+                        </button>
+                    </div>
+                    @if (hasFilters)
+                    {
+                        <div class="col-6 col-lg-2 d-grid">
+                            <a class="btn btn-light btn-lg rounded-3" asp-action="Browse">حذف فیلترها</a>
+                        </div>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <p class="text-muted small mb-0">
+            نمایش <span class="fw-semibold text-dark">@Model.Items.Items.Count.Fa()</span>
+            آیتم از <span class="fw-semibold text-dark">@Model.Items.TotalCount.Fa()</span> آیتم منتشرشده
+        </p>
+    </div>
+
+    @if (Model.Items.Items.Count == 0)
+    {
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <partial name="_EmptyState" model='("bi-search", "آیتمی پیدا نشد", "هیچ آیتمی با جست‌وجوی شما مطابقت نداشت. عبارت دیگری را امتحان کنید یا فیلترها را حذف کنید تا همه آیتم‌ها را ببینید.", "حذف فیلترها", Url.Action("Browse", "Items"))' />
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model.Items.Items)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <partial name="_ItemCard" model="item" />
+                </div>
+            }
+        </div>
+
+        <partial name="_Pager" model="new CampusFind.Web.ViewModels.Shared.PagerModel(Model.Items.Page, Model.Items.TotalPages)" />
+    }
+</div>

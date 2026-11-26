@@ -1,0 +1,67 @@
+@model CampusFind.Web.ViewModels.Claims.ClaimFormViewModel
+@{
+    ViewData["Title"] = "ادعای مالکیت برای " + Model.ItemTitle;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="مسیر" class="small mb-3">
+                <ol class="breadcrumb mb-0">
+                    <li class="breadcrumb-item"><a class="text-muted text-decoration-none" asp-controller="Home" asp-action="Index">خانه</a></li>
+                    <li class="breadcrumb-item"><a class="text-muted text-decoration-none" asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId">@Model.ItemTitle</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">ادعای مالکیت</li>
+                </ol>
+            </nav>
+
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-body p-4 d-flex gap-3 align-items-center">
+                    <div class="table-thumb large">
+                        @if (!string.IsNullOrEmpty(Model.ItemImage))
+                        {
+                            <img src="@Model.ItemImage" alt="@Model.ItemTitle" />
+                        }
+                        else
+                        {
+                            <i class="bi @UiHelpers.CategoryIcon(Model.CategoryName)"></i>
+                        }
+                    </div>
+                    <div>
+                        <span class="badge-type @UiHelpers.ItemTypeClass(Model.Type)">@UiHelpers.ItemTypeLabel(Model.Type)</span>
+                        <h1 class="h5 fw-bold mt-2 mb-1">@Model.ItemTitle</h1>
+                        <p class="text-muted small mb-0"><i class="bi bi-geo-alt me-1"></i>@Model.ItemLocation · @UiHelpers.FormatDate(Model.EventDate)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h5 fw-bold mb-1">ثبت ادعای مالکیت</h2>
+                    <p class="text-muted small mb-4">
+                        توضیح دهید که چرا این وسیله به شما تعلق دارد. به جزئیات شناسایی مانند رنگ، محتویات،
+                        استیکرها یا خط‌وخش‌ها اشاره کنید. ادعای شما پیش از تحویل وسیله توسط یک مدیر بررسی می‌شود.
+                    </p>
+
+                    <div asp-validation-summary="ModelOnly" class="validation-summary text-danger small mb-3" role="alert"></div>
+
+                    <form asp-controller="Claims" asp-action="Create" method="post" data-loading novalidate>
+                        <input type="hidden" name="ItemId" value="@Model.ItemId" />
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold small" for="ProofDescription">توضیح مالکیت</label>
+                            <textarea class="form-control" id="ProofDescription" name="ProofDescription" rows="6"
+                                      placeholder="مثلاً: این کیف پول مال من است؛ یک کیف چرمی مشکی دولایه با خط‌وخشی نزدیک جای کارت‌ها. داخل آن باید کارت دانشجویی، کارت اتوبوس و یک عکس از سگم باشد..."
+                                      minlength="20" maxlength="2000" required>@Model.ProofDescription</textarea>
+                            <div class="form-text small">حداقل ۲۰ کاراکتر. دقیق و صادقانه بنویسید.</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-3 px-4 fw-semibold">
+                                ثبت ادعا
+                            </button>
+                            <a class="btn btn-light btn-lg rounded-3 px-4" asp-controller="Items" asp-action="Details" asp-route-id="@Model.ItemId">انصراف</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

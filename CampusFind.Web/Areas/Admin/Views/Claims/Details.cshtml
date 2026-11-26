@@ -1,0 +1,189 @@
+@model CampusFind.Core.Entities.OwnershipClaim
+@{
+    ViewData["Title"] = "ادعای شماره " + Model.Id.Fa();
+    ViewData["PageTitle"] = "بررسی ادعا";
+    var item = Model.Item!;
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+                    <div>
+                        <span class="section-eyebrow">ادعای مالکیت شماره @Model.Id.Fa()</span>
+                        <h1 class="h4 fw-bold mb-0">@item.Title</h1>
+                    </div>
+                    <span class="badge-status @UiHelpers.ClaimStatusClass(Model.Status)">@UiHelpers.ClaimStatusLabel(Model.Status)</span>
+                </div>
+
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-5">
+                        <a href="/Admin/Items/Details/@item.Id" class="d-block">
+                            <div class="detail-image small rounded-4 overflow-hidden">
+                                @if (!string.IsNullOrEmpty(item.ImagePath))
+                                {
+                                    <img src="@item.ImagePath" alt="@item.Title" />
+                                }
+                                else
+                                {
+                                    <div class="item-image-placeholder large">
+                                        <i class="bi @UiHelpers.CategoryIcon(item.Category?.Name)"></i>
+                                    </div>
+                                }
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-7">
+                        <ul class="list-unstyled detail-meta mb-0">
+                            <li>
+                                <i class="bi bi-tag"></i>
+                                <div><span>دسته‌بندی</span><strong>@item.Category?.Name</strong></div>
+                            </li>
+                            <li>
+                                <i class="bi bi-geo-alt"></i>
+                                <div><span>مکان</span><strong>@item.Location</strong></div>
+                            </li>
+                            <li>
+                                <i class="bi bi-calendar-event"></i>
+                                <div><span>تاریخ پیدا شدن</span><strong>@UiHelpers.FormatDate(item.EventDate)</strong></div>
+                            </li>
+                            <li>
+                                <i class="bi bi-clipboard-check"></i>
+                                <div><span>وضعیت آیتم</span><strong>@UiHelpers.ItemStatusLabel(item.Status)</strong></div>
+                            </li>
+                        </ul>
+                        <a class="btn btn-sm btn-light rounded-3 px-3 mt-2" href="/Admin/Items/Details/@item.Id">
+                            مشاهده کامل گزارش آیتم
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h6 fw-bold mb-3">توضیح مالکیت</h2>
+                <p class="text-muted mb-0" style="white-space: pre-line;">@Model.ProofDescription</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4 p-md-5">
+                <h2 class="h6 fw-bold mb-4">ادعاکننده</h2>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <span class="avatar avatar-lg">@UiHelpers.Initials(Model.User?.FullName)</span>
+                    <div>
+                        <div class="fw-semibold">@Model.User?.FullName</div>
+                        <div class="text-muted small" dir="ltr">@Model.User?.Email</div>
+                        <div class="text-muted small">شماره دانشجویی: <span dir="ltr">@Model.User?.StudentNumber</span></div>
+                    </div>
+                </div>
+                <ul class="list-unstyled detail-meta mb-0">
+                    <li>
+                        <i class="bi bi-clock-history"></i>
+                        <div><span>تاریخ ثبت ادعا</span><strong>@UiHelpers.FormatDateTime(Model.CreatedAt)</strong></div>
+                    </li>
+                    @if (Model.ReviewedAt.HasValue)
+                    {
+                        <li>
+                            <i class="bi bi-clipboard-check"></i>
+                            <div><span>تاریخ بررسی</span><strong>@UiHelpers.FormatDateTime(Model.ReviewedAt.Value)</strong></div>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        @if (Model.Status == ClaimStatus.Pending && item.Status == ItemStatus.Published)
+        {
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h6 fw-bold mb-3">تصمیم بررسی</h2>
+                    <form asp-area="Admin" asp-controller="Claims" asp-action="Approve" asp-route-id="@Model.Id" method="post"
+                          data-confirm="این ادعا تأیید شود؟ آیتم به وضعیت «مطالبه‌شده» درمی‌آید و سایر ادعاهای در انتظار آن به‌طور خودکار رد می‌شوند.">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="approveNote">یادداشت تأیید (اختیاری)</label>
+                            <textarea class="form-control" id="approveNote" name="adminNote" rows="2" maxlength="1000"
+                                      placeholder="مثلاً: جزئیات مالکیت در جلسه تحویل بررسی و تأیید شد.">@Model.AdminNote</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success rounded-3 px-4 w-100">
+                            <i class="bi bi-check-lg me-2"></i>تأیید ادعا
+                        </button>
+                    </form>
+                    <hr class="my-4" />
+                    <form asp-area="Admin" asp-controller="Claims" asp-action="Reject" asp-route-id="@Model.Id" method="post" id="rejectClaimForm">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold" for="rejectNote">یادداشت رد (الزامی)</label>
+                            <textarea class="form-control" id="rejectNote" name="adminNote" rows="2" maxlength="1000"
+                                      placeholder="توضیح دهید که چرا این ادعا قابل تأیید نیست..."></textarea>
+                            <span class="text-danger small d-none" id="rejectNoteError">لطفاً دلیل رد شدن ادعا را بنویسید.</span>
+                        </div>
+                        <button type="submit" class="btn btn-outline-danger rounded-3 px-4 w-100">
+                            <i class="bi bi-x-lg me-2"></i>رد ادعا
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.AdminNote))
+        {
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h6 fw-bold mb-3">یادداشت مدیر</h2>
+                    <div class="admin-note p-3 rounded-3 mb-0">@Model.AdminNote</div>
+                </div>
+            </div>
+        }
+
+        @if (Model.Status == ClaimStatus.Pending && item.Status == ItemStatus.Claimed)
+        {
+            <div class="alert alert-warning rounded-4 small d-flex gap-2">
+                <i class="bi bi-exclamation-triangle mt-1"></i>
+                <span>ادعای دیگری برای این آیتم قبلاً تأیید شده است؛ بنابراین این ادعا دیگر قابل تأیید نیست.</span>
+            </div>
+        }
+
+        @if (Model.Status == ClaimStatus.Approved && item.Status == ItemStatus.Claimed)
+        {
+            <div class="alert alert-success rounded-4 small d-flex gap-2">
+                <i class="bi bi-check-circle mt-1"></i>
+                <span>این ادعا تأیید شده است. پس از تحویل فیزیکی وسیله، آن را از
+                    <a href="/Admin/Items/Details/@item.Id">گزارش آیتم</a> به‌عنوان بازگردانده‌شده علامت‌گذاری کنید.</span>
+            </div>
+        }
+
+        <form asp-area="Admin" asp-controller="Claims" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-4"
+              data-confirm="این ادعا برای همیشه حذف شود؟ این عملیات معمولاً فقط برای درخواست‌های نامعتبر یا هرزنامه استفاده می‌شود.">
+            <button type="submit" class="btn btn-outline-danger btn-sm rounded-3 px-3">
+                <i class="bi bi-trash me-1"></i>حذف ادعا
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a class="btn btn-light rounded-3 px-4" href="/Admin/Claims">
+        <i class="bi bi-arrow-right me-1"></i>بازگشت به ادعاها
+    </a>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('rejectClaimForm');
+            if (form) {
+                form.addEventListener('submit', function (event) {
+                    var note = document.getElementById('rejectNote').value.trim();
+                    if (note.length === 0) {
+                        event.preventDefault();
+                        document.getElementById('rejectNoteError').classList.remove('d-none');
+                        document.getElementById('rejectNote').classList.add('is-invalid');
+                    }
+                });
+            }
+        });
+    </script>
+}

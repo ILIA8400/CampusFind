@@ -1,0 +1,64 @@
+@model IReadOnlyList<CampusFind.Core.Entities.Notification>
+@{
+    ViewData["Title"] = "اعلان‌ها";
+    var hasUnread = Model.Any(n => !n.IsRead);
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+                <div>
+                    <span class="section-eyebrow">همیشه در جریان باشید</span>
+                    <h1 class="section-title mb-0">اعلان‌ها</h1>
+                </div>
+                @if (hasUnread)
+                {
+                    <button type="button" class="btn btn-outline-primary rounded-3 px-4" id="markAllReadBtn">
+                        <i class="bi bi-check2-all me-2"></i>علامت‌گذاری همه به‌عنوان خوانده‌شده
+                    </button>
+                }
+            </div>
+
+            @if (Model.Count == 0)
+            {
+                <div class="card border-0 shadow-sm rounded-4 bg-white">
+                    <partial name="_EmptyState" model='("bi-bell-slash", "هیچ اعلانی وجود ندارد", "وقتی گزارش‌هایتان تأیید شود، ادعاهایتان بررسی شود یا وسیله‌ای تحویل داده شود، اینجا اعلان دریافت می‌کنید.", "مرور آیتم‌ها", Url.Action("Browse", "Items"))' />
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="list-group list-group-flush">
+                        @foreach (var notification in Model)
+                        {
+                            var link = UiHelpers.NotificationLink(notification);
+                            <div class="list-group-item notification-item @(notification.IsRead ? "" : "unread") d-flex gap-3 py-3 px-4" data-notification-id="@notification.Id">
+                                <div class="notification-dot mt-2"></div>
+                                <div class="flex-grow-1 min-w-0">
+                                    <div class="d-flex flex-wrap justify-content-between gap-2">
+                                        <span class="fw-semibold">@notification.Title</span>
+                                        <span class="text-muted small text-nowrap">@UiHelpers.TimeAgo(notification.CreatedAt)</span>
+                                    </div>
+                                    <p class="text-muted small mb-1">@notification.Message</p>
+                                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                                        @if (link != null)
+                                        {
+                                            <a class="small fw-semibold text-decoration-none" href="@link">مشاهده آیتم مرتبط <i class="bi bi-arrow-left small"></i></a>
+                                        }
+                                        @if (!notification.IsRead)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-light rounded-3 px-3 py-0 mark-read-btn" data-notification-id="@notification.Id">
+                                                علامت‌گذاری به‌عنوان خوانده‌شده
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

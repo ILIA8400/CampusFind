@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" fill="none" role="img" aria-label="دانشجویان در حال بازگرداندن وسایل گمشده در دانشگاه">
+  <!-- decorative background blobs -->
+  <circle cx="316" cy="270" r="230" fill="#ffffff" opacity="0.12"/>
+  <circle cx="316" cy="270" r="160" fill="#ffffff" opacity="0.10"/>
+  <circle cx="606" cy="70" r="44" fill="#a5b4fc" opacity="0.55"/>
+  <circle cx="40" cy="470" r="36" fill="#a5b4fc" opacity="0.45"/>
+  <circle cx="588" cy="452" r="20" fill="#ffffff" opacity="0.5"/>
+  <circle cx="52" cy="86" r="14" fill="#ffffff" opacity="0.55"/>
+
+  <!-- ground -->
+  <ellipse cx="320" cy="452" rx="250" ry="20" fill="#312e81" opacity="0.28"/>
+
+  <!-- left student -->
+  <g>
+    <!-- body -->
+    <path d="M175 260c0-36 26-62 60-62s58 26 58 62l14 96c1 8-5 15-13 15h-118c-8 0-14-7-13-15l12-96z" fill="#eef2ff"/>
+    <path d="M175 260c0-36 26-62 60-62s58 26 58 62l5 34c-42 16-86 16-128 0l5-34z" fill="#e0e7ff"/>
+    <!-- arm holding backpack strap -->
+    <path d="M232 214c-16 6-28 18-34 34" stroke="#c7d2fe" stroke-width="14" stroke-linecap="round"/>
+    <!-- neck + head -->
+    <rect x="217" y="182" width="14" height="22" rx="7" fill="#f3d5b5"/>
+    <circle cx="228" cy="160" r="36" fill="#8b5cf6" opacity="0.001"/>
+    <circle cx="228" cy="160" r="34" fill="#f3d5b5"/>
+    <path d="M196 148c4-24 22-38 42-34 18 4 28 18 28 36 0 0-8-8-20-10s-24 2-30 8c-6 6-14 8-20 0z" fill="#4338ca"/>
+    <path d="M254 152c10 0 16 6 18 14 2 10-4 16-12 16" stroke="#4338ca" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <!-- smile -->
+    <path d="M216 170c4 5 12 5 16 0" stroke="#9a6b4f" stroke-width="4" stroke-linecap="round"/>
+    <!-- eyes -->
+    <circle cx="216" cy="158" r="3.6" fill="#1e293b"/>
+    <circle cx="240" cy="158" r="3.6" fill="#1e293b"/>
+    <!-- legs -->
+    <path d="M203 371v58c0 7 5 12 12 12s12-5 12-12v-58" fill="#eef2ff"/>
+    <path d="M243 371v58c0 7 5 12 12 12s12-5 12-12v-58" fill="#eef2ff"/>
+    <path d="M198 435h34c6 0 10 4 10 10s-4 10-10 10h-34c-6 0-10-4-10-10s4-10 10-10z" fill="#1e293b"/>
+    <path d="M238 435h34c6 0 10 4 10 10s-4 10-10 10h-34c-6 0-10-4-10-10s4-10 10-10z" fill="#1e293b"/>
+  </g>
+
+  <!-- backpack next to left student -->
+  <g>
+    <rect x="120" y="330" width="86" height="104" rx="22" fill="#f59e0b"/>
+    <rect x="120" y="330" width="86" height="34" rx="17" fill="#fbbf24"/>
+    <rect x="148" y="368" width="30" height="26" rx="8" fill="#b45309"/>
+    <path d="M146 322c0-10 8-16 17-16s17 6 17 16" stroke="#b45309" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <!-- sparkle -->
+    <path d="M206 300l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- right student -->
+  <g>
+    <!-- body -->
+    <path d="M365 260c0-36 26-62 60-62s58 26 58 62l14 96c1 8-5 15-13 15H364c-8 0-14-7-13-15l14-96z" fill="#eef2ff"/>
+    <path d="M365 260c0-36 26-62 60-62s58 26 58 62l5 34c-42 16-86 16-128 0l5-34z" fill="#e0e7ff"/>
+    <!-- arm raised with phone -->
+    <path d="M478 226c14-10 22-24 22-42" stroke="#c7d2fe" stroke-width="14" stroke-linecap="round" fill="none"/>
+    <!-- neck + head -->
+    <rect x="413" y="182" width="14" height="22" rx="7" fill="#e8b98c"/>
+    <circle cx="424" cy="160" r="34" fill="#e8b98c"/>
+    <path d="M392 150c2-24 20-36 40-34 20 2 30 16 28 36 0 0-6-10-18-12s-26 0-32 8c-5 7-14 9-18 2z" fill="#312e81"/>
+    <!-- smile -->
+    <path d="M412 170c4 5 12 5 16 0" stroke="#7c5233" stroke-width="4" stroke-linecap="round"/>
+    <!-- eyes -->
+    <circle cx="412" cy="158" r="3.6" fill="#1e293b"/>
+    <circle cx="436" cy="158" r="3.6" fill="#1e293b"/>
+    <!-- legs -->
+    <path d="M399 371v58c0 7 5 12 12 12s12-5 12-12v-58" fill="#eef2ff"/>
+    <path d="M439 371v58c0 7 5 12 12 12s12-5 12-12v-58" fill="#eef2ff"/>
+    <path d="M394 435h34c6 0 10 4 10 10s-4 10-10 10h-34c-6 0-10-4-10-10s4-10 10-10z" fill="#1e293b"/>
+    <path d="M434 435h34c6 0 10 4 10 10s-4 10-10 10h-34c-6 0-10-4-10-10s4-10 10-10z" fill="#1e293b"/>
+  </g>
+
+  <!-- smartphone in right student's hand -->
+  <g>
+    <rect x="482" y="118" width="46" height="76" rx="10" fill="#1e293b" transform="rotate(8 505 156)"/>
+    <rect x="488" y="126" width="34" height="56" rx="6" fill="#818cf8" transform="rotate(8 505 156)"/>
+    <path d="M504 190h8" stroke="#475569" stroke-width="4" stroke-linecap="round" transform="rotate(8 505 156)"/>
+    <!-- sparkle -->
+    <path d="M536 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" fill="#ffffff" opacity="0.9"/>
+  </g>
+
+  <!-- check bubble between students -->
+  <g>
+    <rect x="284" y="212" width="88" height="88" rx="26" fill="#ffffff"/>
+    <path d="M312 256l12 13 26-28" stroke="#16a34a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- small hearts floating -->
+  <path d="M320 148c3-8 14-8 16 0 2 6-4 11-8 14-4-3-10-8-8-14z" fill="#f43f5e" opacity="0.85"/>
+  <path d="M286 106c2-6 10-6 12 0 2 4-3 8-6 10-3-2-8-6-6-10z" fill="#ffffff" opacity="0.8"/>
+  <path d="M362 120c2-6 10-6 12 0 2 4-3 8-6 10-3-2-8-6-6-10z" fill="#c7d2fe" opacity="0.9"/>
+</svg>
