@@ -8,7 +8,6 @@ The application currently provides a **Persian, right-to-left (RTL) interface**,
 [![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-blue)](https://learn.microsoft.com/aspnet/core/)
 [![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-red)](https://www.microsoft.com/sql-server)
 [![Entity Framework Core](https://img.shields.io/badge/ORM-EF%20Core%2010-68217A)](https://learn.microsoft.com/ef/core/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
 ## Table of Contents
 
@@ -27,7 +26,6 @@ The application currently provides a **Persian, right-to-left (RTL) interface**,
 - [Testing](#testing)
 - [Security](#security-notes)
 - [Troubleshooting](#troubleshooting)
-- [License](#license)
 
 ## Features
 
@@ -121,7 +119,6 @@ CampusFind is organized into three projects:
 CampusFind/
 ├── CampusFind.sln
 ├── README.md
-├── LICENSE
 ├── docs/
 │   └── screenshots/
 ├── scripts/
@@ -342,10 +339,6 @@ For security issues, please use the repository's GitHub issue tracker for non-se
 | A report date is rejected as being in the future | Check your system clock and enter the date using the Jalali date selector. |
 | EF Core model changes are not reflected | SQL Server migrations are applied at startup. In SQLite demo mode, delete the local `CampusFindDemo.db` file and restart to recreate the demo database. |
 | Identity error messages appear in English | Identity errors are localized through `PersianIdentityErrorDescriber`. If you find an untranslated message, please open an issue. |
-
-## License
-
-CampusFind is released under the [MIT License](LICENSE).
 
 ---
 
