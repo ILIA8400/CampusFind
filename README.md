@@ -1,352 +1,352 @@
-<div dir="rtl">
+# CampusFind
 
-# گمشده‌یاب (CampusFind) — سامانه گمشده‌ها و یافته‌های دانشگاه
+A university Lost and Found management system built with **ASP.NET Core MVC and .NET 10**. CampusFind helps students and university staff report lost or found belongings, browse published reports, and submit ownership claims. Administrators review reports and claims and coordinate the return process.
 
-[![.NET](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
-[![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core%20MVC-Razor%20Views-blue)](https://learn.microsoft.com/aspnet/core/)
-[![SQL Server](https://img.shields.io/badge/SQL%20Server-EF%20Core%20Code%20First-red)](https://learn.microsoft.com/ef/core/)
-[![License: MIT](https://img.shields.io/badge/%D9%85%D8%AC%D9%88%D8%B2-MIT-green)](LICENSE)
-[![UI](https://img.shields.io/badge/%D8%B1%D8%A7%D8%A8%D8%B7-%D9%81%D8%A7%D8%B1%D8%B3%DB%8C%20RTL-8b5cf6)](#)
+The application currently provides a **Persian, right-to-left (RTL) interface**, including Jalali dates, Persian numerals, and the Vazirmatn font.
 
-**گمشده‌یاب** یک وب‌اپلیکیشن کامل و آماده بهره‌برداری با **ASP.NET Core MVC (‏.NET 10)** است که به دانشجویان و کارکنان دانشگاه کمک می‌کند وسایل گمشده خود را ثبت کنند، وسایل یافته‌شده را منتشر کنند و از طریق فرایند «ادعای مالکیت» تحت نظارت مدیر، وسایل را به صاحبان اصلی‌شان برگردانند.
+[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)](https://dotnet.microsoft.com/)
+[![ASP.NET Core MVC](https://img.shields.io/badge/ASP.NET%20Core-MVC-blue)](https://learn.microsoft.com/aspnet/core/)
+[![SQL Server](https://img.shields.io/badge/Database-SQL%20Server-red)](https://www.microsoft.com/sql-server)
+[![Entity Framework Core](https://img.shields.io/badge/ORM-EF%20Core%2010-68217A)](https://learn.microsoft.com/ef/core/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-کل رابط کاربری به زبان **فارسی**، **راست‌چین (RTL)**، با فونت **وزیرمتن**، **تاریخ شمسی (جلالی)** و **ارقام فارسی** طراحی شده است.
+## Table of Contents
 
----
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Technology Stack](#technology-stack)
+- [Architecture and Project Structure](#architecture-and-project-structure)
+- [Prerequisites](#prerequisites)
+- [Getting Started](#getting-started)
+  - [SQL Server](#option-1-sql-server-default)
+  - [SQLite Demo Mode](#option-2-sqlite-demo-mode)
+  - [Demo Accounts](#demo-accounts)
+- [Acceptance Scenarios](#acceptance-scenarios)
+- [Business Rules](#business-rules)
+- [Roles and Permissions](#roles-and-permissions)
+- [Testing](#testing)
+- [Security](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-## فهرست مطالب
+## Features
 
-1. [امکانات](#امکانات)
-2. [اسکرین‌شات‌ها](#اسکرین‌شات‌ها)
-3. [تکنولوژی‌ها](#تکنولوژی‌ها)
-4. [ساختار پروژه](#ساختار-پروژه)
-5. [پیش‌نیازها](#پیش‌نیازها)
-6. [راه‌اندازی سریع](#راه‌اندازی-سریع)
-7. [حساب‌های نمایشی](#حساب‌های-نمایشی)
-8. [سناریوهای پذیرش (۱۲ سناریو)](#سناریوهای-پذیرش)
-9. [قوانین کسب‌وکار](#قوانین-کسب‌وکار)
-10. [نقش‌ها و دسترسی‌ها](#نقش‌ها-و-دسترسی‌ها)
-11. [تست‌ها](#تست‌ها)
-12. [امنیت](#امنیت)
-13. [عیب‌یابی](#عیب‌یابی)
-14. [مجوز](#مجوز)
+### For students
 
----
+- **Lost and found reports:** Submit a report with a title, description, category, location, date, and image.
+- **Browse and search:** Search and filter published reports by text, type, category, and location, with server-side sorting and pagination.
+- **Ownership claims:** Submit a claim for a found item and provide information that helps demonstrate ownership.
+- **In-app notifications:** Receive updates about report moderation, claim decisions, and item handovers.
+- **Personal dashboard:** View report and claim statistics, report statuses, and recent notifications.
 
-## امکانات
+### For administrators
 
-### برای دانشجویان
-- 📝 **ثبت گزارش گمشده/یافته** با عکس، دسته‌بندی، مکان و **تاریخ شمسی** (انتخاب روز/ماه/سال جلالی، کمتر از یک دقیقه!)
-- 🔍 **جست‌وجو و فیلتر پیشرفته** روی آیتم‌های منتشرشده (جست‌وجوی متنی، نوع، دسته‌بندی، مکان، مرتب‌سازی و صفحه‌بندی سمت سرور)
-- ✋ **ثبت ادعای مالکیت** برای وسایل یافته‌شده همراه با توضیح اثبات مالکیت
-- 🔔 **سیستم اعلان درون‌برنامه‌ای** (تأیید/رد گزارش، نتیجه بررسی ادعا، تحویل وسیله و…)
-- 📊 **داشبورد شخصی** با آمار گزارش‌ها، ادعاها و آخرین اعلان‌ها
+- **Administration dashboard:** Review system activity and item statistics, including charts powered by Chart.js.
+- **Report moderation:** Approve or reject submitted reports. Pending reports are visible only to their owner and administrators.
+- **Claim review:** Approve or reject ownership claims with an administrative note. Approving one claim automatically rejects other pending claims for the same item.
+- **Category management:** Create, edit, and delete categories. A category cannot be deleted while it is associated with items.
+- **User management:** Search users, activate or deactivate accounts, and manage roles.
+- **Item handover:** Mark an item as returned after it has been handed over to its verified claimant.
 
-### برای مدیران
-- 🛡️ **پنل مدیریت اختصاصی** با چیدمان راست‌چین و منوی کناری
-- ✅ **گردش کار تأیید محتوا**: هیچ گزارشی بدون تأیید مدیر به‌صورت عمومی نمایش داده نمی‌شود؛ گزارش‌های در انتظار تأیید فقط برای صاحبشان و مدیر قابل مشاهده‌اند (پیش‌نمایش خصوصی)
-- ⚖️ **بررسی ادعاهای مالکیت**: تأیید/رد با یادداشت؛ تأیید یک ادعا باعث رد خودکار سایر ادعاهای در انتظار همان آیتم می‌شود
-- 🏷️ **مدیریت دسته‌بندی‌ها** (ایجاد/ویرایش/حذف با جلوگیری از حذف دسته‌بندی دارای آیتم)
-- 👥 **مدیریت کاربران** (جست‌وجو، فعال/غیرفعال‌سازی، تغییر نقش)
-- 📈 **داشبورد مدیریتی** با نمودارهای Chart.js (توزیع وضعیت آیتم‌ها، گمشده در برابر یافته‌شده)
+### User experience and technical features
 
-### ویژگی‌های فنی
-- رابط کاربری کاملاً **فارسی و راست‌چین** بر پایه Bootstrap 5 RTL + فونت وزیرمتن
-- نمایش **تاریخ شمسی** و **ارقام فارسی** در کل برنامه (تبدیل خودکار UTC → ساعت ایران)
-- **تاریخ‌گیر شمسی اختصاصی** در فرم ثبت/ویرایش: سه انتخابگر روز/ماه/سال با نام ماه‌های فارسی و طول صحیح هر ماه (الگوریتم تبدیل با تقویم .NET صحت‌سنجی شده است)
-- معماری سه‌لایه تمیز: `Core` / `Infrastructure` / `Web`
-- **EF Core Code First** با مهاجرت‌های خودکار هنگام اجرا
-- **ASP.NET Core Identity** با نقش‌های «مدیر» و «دانشجو» و پیام‌های خطای فارسی
-- آپلود امن تصویر (JPG/JPEG/PNG/WEBP تا ۵ مگابایت با بررسی امضای فایل)
-- محافظت خودکار **Anti-Forgery** روی همه فرم‌های POST
-- داده‌های نمونه **idempotent** (اجرای چندباره باعث تکرار داده نمی‌شود)
-- **حالت دمو با SQLite** برای اجرای فوری بدون نیاز به SQL Server
+- Persian RTL interface built with Bootstrap 5 RTL and the Vazirmatn font.
+- Jalali date display and Persian numeral formatting throughout the application.
+- A custom Jalali date selector with Persian month names and correct month lengths.
+- Three-layer architecture separating Core, Infrastructure, and Web concerns.
+- Entity Framework Core 10 with a Code First approach.
+- ASP.NET Core Identity with Student and Admin roles and localized validation messages.
+- Image upload validation for JPG, JPEG, PNG, and WEBP files (up to 5 MB), including file-signature checks.
+- Automatic anti-forgery validation for unsafe form requests.
+- Idempotent demo-data seeding.
+- Optional file-backed SQLite demo mode for trying the application without installing SQL Server.
 
----
+## Screenshots
 
-## اسکرین‌شات‌ها
+The following screenshots are captured from the running application.
 
-همه تصاویر از اجرای واقعی برنامه گرفته شده‌اند.
-
-| صفحه اصلی | مرور آیتم‌ها |
+| Home page | Browse items |
 |:---:|:---:|
-| ![صفحه اصلی](docs/screenshots/home.png) | ![مرور آیتم‌ها](docs/screenshots/browse.png) |
+| ![Home page](docs/screenshots/home.png) | ![Browse items](docs/screenshots/browse.png) |
 
-| جزئیات آیتم | ثبت ادعای مالکیت |
+| Item details | Ownership claim form |
 |:---:|:---:|
-| ![جزئیات آیتم](docs/screenshots/item-details.png) | ![ثبت ادعا](docs/screenshots/claim-form.png) |
+| ![Item details](docs/screenshots/item-details.png) | ![Ownership claim form](docs/screenshots/claim-form.png) |
 
-| داشبورد دانشجو | ثبت گزارش |
+| Student dashboard | Submit a report |
 |:---:|:---:|
-| ![داشبورد دانشجو](docs/screenshots/dashboard.png) | ![ثبت گزارش](docs/screenshots/report-item.png) |
+| ![Student dashboard](docs/screenshots/dashboard.png) | ![Submit a report](docs/screenshots/report-item.png) |
 
-| ورود | ثبت‌نام |
+| Login | Registration |
 |:---:|:---:|
-| ![ورود](docs/screenshots/login.png) | ![ثبت‌نام](docs/screenshots/register.png) |
+| ![Login page](docs/screenshots/login.png) | ![Registration page](docs/screenshots/register.png) |
 
-| پنل مدیریت — داشبورد | پنل مدیریت — گزارش‌ها |
+| Admin dashboard | Admin item management |
 |:---:|:---:|
-| ![داشبورد مدیریت](docs/screenshots/admin-dashboard.png) | ![مدیریت آیتم‌ها](docs/screenshots/admin-items.png) |
+| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Admin item management](docs/screenshots/admin-items.png) |
 
-| بررسی ادعا | دسته‌بندی‌ها |
+| Claim review | Category management |
 |:---:|:---:|
-| ![بررسی ادعا](docs/screenshots/admin-claim-details.png) | ![دسته‌بندی‌ها](docs/screenshots/admin-categories.png) |
+| ![Claim review](docs/screenshots/admin-claim-details.png) | ![Category management](docs/screenshots/admin-categories.png) |
 
-| کاربران | اعلان‌ها |
+| User management | Notifications |
 |:---:|:---:|
-| ![کاربران](docs/screenshots/admin-users.png) | ![اعلان‌ها](docs/screenshots/notifications.png) |
+| ![User management](docs/screenshots/admin-users.png) | ![Notifications](docs/screenshots/notifications.png) |
 
----
+## Technology Stack
 
-## تکنولوژی‌ها
-
-| زمینه | فناوری |
+| Area | Technology |
 |---|---|
-| فریم‌ورک | ASP.NET Core MVC روی ‏.NET 10 |
-| پایگاه داده | SQL Server (پیش‌فرض) + SQLite (حالت دمو) |
+| Framework | ASP.NET Core MVC on .NET 10 |
+| Language | C# |
+| Database | SQL Server (default), SQLite (demo mode) |
 | ORM | Entity Framework Core 10 — Code First |
-| احراز هویت | ASP.NET Core Identity (نقش‌ها: مدیر/دانشجو) |
-| رابط کاربری | Razor Views + Bootstrap 5 RTL + Bootstrap Icons |
-| فونت | وزیرمتن (Vazirmatn) |
-| اسکریپت | jQuery + jQuery Validation (پیام‌های فارسی) |
-| نمودار | Chart.js 4 |
-| تاریخ | System.Globalization.PersianCalendar (تقویم جلالی) |
+| Authentication and authorization | ASP.NET Core Identity |
+| Views | Razor Views |
+| Front end | Bootstrap 5 RTL, Bootstrap Icons, jQuery |
+| Validation | jQuery Validation and server-side validation |
+| Charts | Chart.js 4 |
+| Date handling | .NET PersianCalendar |
+| Font | Vazirmatn |
 
----
+## Architecture and Project Structure
 
-## ساختار پروژه
+CampusFind is organized into three projects:
 
-```
+- **Core:** Domain entities, enums, service contracts, result models, and business rules. It does not depend on the Infrastructure layer.
+- **Infrastructure:** Entity Framework Core persistence, migrations, Identity configuration, data seeding, and service implementations.
+- **Web:** ASP.NET Core MVC application, controllers, Razor views, view models, admin area, static assets, and UI helpers.
+
+```text
 CampusFind/
 ├── CampusFind.sln
 ├── README.md
 ├── LICENSE
 ├── docs/
-│   └── screenshots/            # اسکرین‌شات‌های مستندات
+│   └── screenshots/
 ├── scripts/
-│   └── smoke-test.sh           # تست دود ۱۲ سناریوی پذیرش (curl)
-└── src/ ... (در ریشه، سه پروژه):
-    ├── CampusFind.Core/                # لایه دامنه (بدون وابستگی زیرساختی)
-    │   ├── Entities/                   # ApplicationUser, LostFoundItem, ItemCategory, OwnershipClaim, Notification
-    │   ├── Enums/                      # ItemType, ItemStatus, ClaimStatus
-    │   ├── Interfaces/                 # قرارداد سرویس‌ها
-    │   └── Models/                     # ServiceResult, PagedResult, BusinessRules, Queryها
-    ├── CampusFind.Infrastructure/      # لایه زیرساخت
-    │   ├── Data/                       # ApplicationDbContext + Migrationها
-    │   ├── Identity/                   # DbSeeder + PersianIdentityErrorDescriber
-    │   └── Services/                   # ItemService, ClaimService, CategoryService, ...
-    └── CampusFind.Web/                 # لایه ارائه (MVC)
-        ├── Areas/Admin/                # پنل مدیریت (کنترلرها و ویوهای جدا)
-        ├── Controllers/                # Home, Account, Items, Claims, Notifications, Dashboard
-        ├── Helpers/                    # UiHelpers (تاریخ جلالی، ارقام فارسی، برچسب‌ها)
-        ├── ViewModels/                 # مدل‌های نمایش با اعتبارسنجی فارسی
-        ├── Views/                      # ویوهای Razor فارسی RTL
-        └── wwwroot/                    # css, js, uploads, آیکون‌ها
+│   └── smoke-test.sh
+├── CampusFind.Core/
+│   ├── Entities/
+│   ├── Enums/
+│   ├── Interfaces/
+│   └── Models/
+├── CampusFind.Infrastructure/
+│   ├── Data/
+│   ├── Identity/
+│   └── Services/
+└── CampusFind.Web/
+    ├── Areas/
+    │   └── Admin/
+    ├── Controllers/
+    ├── Helpers/
+    ├── ViewModels/
+    ├── Views/
+    └── wwwroot/
 ```
 
----
+## Prerequisites
 
-## پیش‌نیازها
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- One of the following database options:
+  - **SQL Server** (LocalDB, Express, or a full SQL Server installation) for the default configuration.
+  - **SQLite demo mode** if you want to run the application without SQL Server.
+- An internet connection for the frontend CDN resources (Bootstrap, Vazirmatn, jQuery, and Chart.js).
 
-- [‏.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (یا جدیدتر)
-- یکی از این دو:
-  - **SQL Server** (LocalDB، Express یا کامل) — پیش‌فرض پروژه
-  - **هیچ چیز اضافه‌ای** — فقط از حالت دمو SQLite استفاده کنید
-- اتصال اینترنت برای بارگذاری CDN ها (Bootstrap، فونت وزیرمتن، jQuery و Chart.js)
+## Getting Started
 
----
+### Option 1: SQL Server (default)
 
-## راه‌اندازی سریع
-
-### روش ۱: با SQL Server (پیش‌فرض)
+Clone the repository, restore dependencies, and run the web project:
 
 ```bash
-# 1. دریافت سورس
 git clone https://github.com/ILIA8400/CampusFind.git
 cd CampusFind
-
-# 2. بازیابی پکیج‌ها
 dotnet restore
-
-# 3. اجرا (مهاجرت‌ها به‌طور خودکار اعمال و داده نمونه درج می‌شود)
 dotnet run --project CampusFind.Web
 ```
 
-برنامه روی آدرس نمایش‌داده‌شده در کنسول اجرا می‌شود (معمولاً `http://localhost:5xxx`).
+The application will print its local URL in the terminal (typically an address using port `5xxx`).
 
-> اگر از LocalDB استفاده نمی‌کنید، رشته اتصال را در `CampusFind.Web/appsettings.json` تنظیم کنید:
-> ```json
-> "ConnectionStrings": {
->   "DefaultConnection": "Server=.;Database=CampusFindDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
-> }
-> ```
+If you are not using LocalDB, update the `DefaultConnection` connection string in `CampusFind.Web/appsettings.json`:
 
-### روش ۲: حالت دمو با SQLite (بدون SQL Server)
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=.;Database=CampusFindDb;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=true"
+  }
+}
+```
 
-برای اجرای فوری (نمایش، آموزش، توسعه) می‌توانید پایگاه داده SQLite درون‌حافظه‌ای فایل را فعال کنید:
+On startup, the application applies the SQL Server migrations and seeds the demo data.
+
+### Option 2: SQLite demo mode
+
+SQLite demo mode lets you run the application without installing SQL Server. The database is file-backed; it is not an in-memory database.
+
+**Linux / macOS**
 
 ```bash
-# لینوکس / macOS
 Database__UseSqliteDemoMode=true dotnet run --project CampusFind.Web
-
-# ویندوز (PowerShell)
-$env:Database__UseSqliteDemoMode="true"; dotnet run --project CampusFind.Web
 ```
 
-یا در `appsettings.json` مقدار `Database:UseSqliteDemoMode` را `true` کنید.
+**Windows PowerShell**
 
-> **نکته:** مهاجرت‌های shipped برای SQL Server هدف‌گذاری شده‌اند؛ در حالت دمو اسکیمای پایگاه داده با `EnsureCreated` ساخته می‌شود. برای استقرار واقعی حتماً از SQL Server استفاده کنید.
+```powershell
+$env:Database__UseSqliteDemoMode="true"
+dotnet run --project CampusFind.Web
+```
 
-### اولین ورود
+You can also set `Database:UseSqliteDemoMode` to `true` in `appsettings.json`.
 
-پس از اجرا، با حساب مدیر وارد شوید:
+> **Note:** The included migrations target SQL Server. In SQLite demo mode, the database schema is created using `EnsureCreated`. Use SQL Server and the migration workflow for a production deployment.
 
-| نقش | رایانامه | رمز عبور |
+### Demo Accounts
+
+The application seeds demo data on startup. Seeding is idempotent, so running the application multiple times does not create duplicate seed records.
+
+| Role | Email | Password |
 |---|---|---|
-| مدیر | `admin@campusfind.local` | `Admin@12345` |
+| Admin | `admin@campusfind.local` | `Admin@12345` |
+| Student | `john@campusfind.local` | `Student@12345` |
+| Student | `sarah@campusfind.local` | `Student@12345` |
+| Student | `alex@campusfind.local` | `Student@12345` |
+| Student | `emma@campusfind.local` | `Student@12345` |
+| Student | `david@campusfind.local` | `Student@12345` |
 
----
+The sample dataset includes 6 users, 9 categories, 18 items, 6 claims, and notifications. Items cover different workflow states so you can explore the application without creating all records yourself.
 
-## حساب‌های نمایشی
+> **Security warning:** These are public demo credentials intended only for local evaluation. Change or remove them before deploying the application to any shared or production environment. Never reuse these passwords.
 
-داده نمونه (۶ کاربر، ۹ دسته‌بندی، ۱۸ آیتم، ۶ ادعا و اعلان‌ها) به‌صورت idempotent در اولین اجرا درج می‌شود:
+## Acceptance Scenarios
 
-| رایانامه | رمز عبور | نقش | نام |
-|---|---|---|---|
-| `admin@campusfind.local` | `Admin@12345` | مدیر | مدیر سامانه |
-| `john@campusfind.local` | `Student@12345` | دانشجو | سعید کریمی |
-| `sarah@campusfind.local` | `Student@12345` | دانشجو | نگار احمدی |
-| `alex@campusfind.local` | `Student@12345` | دانشجو | امیرحسین رضایی |
-| `emma@campusfind.local` | `Student@12345` | دانشجو | مریم حسینی |
-| `david@campusfind.local` | `Student@12345` | دانشجو | داوود نادری |
+The project documents 12 end-to-end acceptance scenarios. According to the project's test notes, these scenarios are also covered by the automated smoke-test script, which performs 88 checks.
 
-آیتم‌های نمونه در وضعیت‌های مختلف (در انتظار تأیید، منتشرشده، ردشده، مطالبه‌شده، بازگردانده‌شده و بسته‌شده) قرار دارند تا کل گردش کار را بتوانید بدون ثبت داده جدید تجربه کنید.
+| # | Scenario |
+|---:|---|
+| 1 | Visitors can view the home page, live statistics, and recently published items. Pending reports are not shown publicly. |
+| 2 | Visitors can browse, search, filter, sort, and paginate published items. |
+| 3 | Published item details are public. Pending or closed items are hidden from visitors; the report owner and administrators can view pending reports privately. |
+| 4 | New students can register with unique student numbers and email addresses. Duplicate values are rejected with localized validation messages. |
+| 5 | Invalid login attempts show localized errors; accounts are locked after five failed attempts, and deactivated users cannot sign in. |
+| 6 | A student can submit a lost or found report. New reports remain pending and are visible to their owner in the personal dashboard. |
+| 7 | Students can edit or delete only their own pending or rejected reports. Attempts to modify another user's report are denied. |
+| 8 | When an administrator approves a report, it becomes publicly visible and the reporter receives a notification. |
+| 9 | When an administrator rejects a report, the reporter receives a notification and can edit and resubmit it. |
+| 10 | Students can claim published found items belonging to other users. Duplicate claims, claims on lost items, and claims on their own reports are blocked. |
+| 11 | When an administrator approves a claim, the item becomes claimed, other pending claims for that item are rejected, and relevant users are notified. |
+| 12 | An administrator can mark an item as returned. The claimant and finder receive notifications. Categories associated with items cannot be deleted, and deactivated users cannot sign in. |
 
----
+## Business Rules
 
-## سناریوهای پذیرش
+### Item lifecycle
 
-این ۱۲ سناریو هم به‌صورت دستی، هم با مرورگر خودکار و هم با اسکریپت خودکار (`scripts/smoke-test.sh` — ‏۸۸ بررسی، شامل تست‌های تاریخ‌گیر شمسی، پیش‌نمایش خصوصی، حذف دسته‌بندی و آپلود تصویر) تأیید شده‌اند:
-
-| # | سناریو | نتیجه |
-|---|---|:---:|
-| ۱ | بازدیدکننده صفحه اصلی را می‌بیند: آمار زنده و ۶ آیتم منتشرشده اخیر (بدون آیتم‌های در انتظار) | ✅ |
-| ۲ | بازدیدکننده در صفحه «مرور آیتم‌ها» جست‌وجو، فیلتر نوع/دسته‌بندی/مکان، مرتب‌سازی و صفحه‌بندی را انجام می‌دهد | ✅ |
-| ۳ | بازدیدکننده جزئیات آیتم منتشرشده را می‌بیند؛ آیتم در انتظار تأیید و بسته‌شده برای عمومی ۴۰۴ می‌دهند اما صاحب گزارش و مدیر آن را با بنر «هنوز منتشر نشده» می‌بینند | ✅ |
-| ۴ | ثبت‌نام دانشجوی جدید با شماره دانشجویی و رایانامه یکتا (تکراری با خطای فارسی رد می‌شود) | ✅ |
-| ۵ | ورود با رمز اشتباه → خطای فارسی؛ قفل حساب بعد از ۵ تلاش؛ حساب غیرفعال نمی‌تواند وارد شود | ✅ |
-| ۶ | دانشجو گزارش گمشده ثبت می‌کند → وضعیت «در انتظار تأیید»، در مرور عمومی پنهان، در «گزارش‌های من» با برچسب وضعیت | ✅ |
-| ۷ | دانشجو فقط گزارش‌های خودش و فقط در وضعیت در انتظار/ردشده را ویرایش/حذف می‌کند (تلاش روی گزارش دیگران → دسترسی غیرمجاز) | ✅ |
-| ۸ | مدیر گزارش را تأیید می‌کند → عمومی می‌شود و به گزارش‌دهنده اعلان «گزارش شما تأیید شد» می‌رسد | ✅ |
-| ۹ | مدیر گزارش را با یادداشت رد می‌کند → گزارش‌دهنده اعلان دریافت می‌کند و می‌تواند گزارش را ویرایش و دوباره ارسال کند | ✅ |
-| ۱۰ | دانشجو فقط برای آیتم «یافته‌شدهِ» منتشرشده و متعلق به دیگران ادعا ثبت می‌کند؛ ادعای تکراری، ادعا روی آیتم گمشده و ادعا روی گزارش خودش مسدود می‌شود | ✅ |
-| ۱۱ | مدیر ادعا را تأیید می‌کند → آیتم «مطالبه‌شده»، سایر ادعاهای در انتظار همان آیتم خودکار رد و به همه اعلان می‌رسد | ✅ |
-| ۱۲ | مدیر تحویل را ثبت می‌کند → آیتم «بازگردانده‌شده» و اعلان برای ادعاکننده و یابنده؛ حذف دسته‌بندی دارای آیتم مسدود است؛ غیرفعال‌سازی کاربر، ورود او را مسدود می‌کند | ✅ |
-
----
-
-## قوانین کسب‌وکار
-
-### چرخه حیات آیتم
-
-```
-در انتظار تأیید ──(تأیید مدیر)──> منتشرشده ──(تأیید ادعا)──> مطالبه‌شده ──(ثبت تحویل)──> بازگردانده‌شده
-       │                              │
-       └────(رد مدیر)────> ردشده      └────(بستن توسط مدیر)────> بسته‌شده
+```text
+Pending Review
+    ├── Admin approves ──> Published
+    │                         ├── Claim approved ──> Claimed ──> Returned
+    │                         └── Admin closes ───> Closed
+    └── Admin rejects ───> Rejected
 ```
 
-- گزارش جدید همیشه با وضعیت **در انتظار تأیید** شروع می‌شود.
-- دانشجو فقط گزارش‌های خودش را در وضعیت «در انتظار تأیید» یا «ردشده» می‌تواند ویرایش یا حذف کند (مدیر همیشه آزاد است).
-- آیتم «بسته‌شده» از مرور عمومی حذف می‌شود.
-- فقط آیتم‌های **منتشرشده** به‌صورت عمومی نمایش داده می‌شوند.
+- Every new report starts in **Pending Review**.
+- Only published items are visible to the public.
+- Students can edit or delete only their own reports while those reports are pending or rejected. Administrators can manage reports regardless of their status.
+- Closed items are excluded from public browsing.
+- Pending reports can be viewed only by their owner and administrators.
 
-### چرخه حیات ادعای مالکیت
+### Ownership claim rules
 
-- ادعا فقط برای آیتم‌های **یافته‌شده** و **منتشرشده** و متعلق به دیگران قابل ثبت است.
-- هر کاربر برای هر آیتم فقط یک ادعای فعال (در انتظار/تأییدشده) می‌تواند داشته باشد.
-- تأیید یک ادعا: آیتم به «مطالبه‌شده» تغییر وضعیت می‌دهد و **تمام ادعاهای در انتظار دیگر همان آیتم به‌طور خودکار رد می‌شوند** (درون یک تراکنش).
-- رد ادعا نیازمند **یادداشت مدیر** است.
-- پس از تحویل فیزیکی، مدیر آیتم را «بازگردانده‌شده» علامت می‌زند.
+- Claims can be submitted only for **published found items** belonging to another user.
+- A user can have only one active claim (pending or approved) for a given item.
+- Approving a claim changes the item status to **Claimed** and automatically rejects all other pending claims for that item within the same transaction.
+- Rejecting a claim requires an administrator's note.
+- After the physical handover, an administrator marks the item as **Returned**.
 
-### سایر قوانین
+### Other rules
 
-- دسته‌بندی‌ای که آیتم دارد **قابل حذف نیست**.
-- مدیر نمی‌تواند حساب یا نقش **خودش** را تغییر دهد.
-- حداکثر حجم تصویر ۵ مگابایت؛ فقط JPG/JPEG/PNG/WEBP؛ نام فایل تصادفی و امن؛ امضای فایل بررسی می‌شود.
+- A category cannot be deleted while it is associated with an item.
+- An administrator cannot change their own account status or role.
+- Uploaded images must be JPG, JPEG, PNG, or WEBP and no larger than 5 MB. File names are randomized and file signatures are checked.
 
----
+## Roles and Permissions
 
-## نقش‌ها و دسترسی‌ها
-
-| قابلیت | بازدیدکننده | دانشجو | مدیر |
+| Capability | Visitor | Student | Admin |
 |---|:---:|:---:|:---:|
-| مشاهده صفحه اصلی، مرور و جزئیات آیتم‌های منتشرشده | ✅ | ✅ | ✅ |
-| جست‌وجو، فیلتر، مرتب‌سازی و صفحه‌بندی | ✅ | ✅ | ✅ |
-| ثبت‌نام و ورود | ✅ | ✅ | ✅ |
-| ثبت/ویرایش/حذف گزارش آیتم | ❌ | ✅ (قوانین بالا) | ✅ |
-| ثبت ادعای مالکیت | ❌ | ✅ (قوانین بالا) | ❌ (به‌عنوان مدیر) |
-| داشبورد شخصی، اعلان‌ها، پروفایل | ❌ | ✅ | ✅ |
-| تأیید/رد/بستن گزارش‌ها | ❌ | ❌ | ✅ |
-| بررسی و تأیید/رد ادعاها، ثبت تحویل | ❌ | ❌ | ✅ |
-| مدیریت دسته‌بندی‌ها و کاربران | ❌ | ❌ | ✅ |
+| View the home page, browse items, and view published item details | Yes | Yes | Yes |
+| Search, filter, sort, and paginate items | Yes | Yes | Yes |
+| Register and sign in | Yes | Yes | Yes |
+| Create, edit, and delete item reports | No | Yes* | Yes |
+| Submit ownership claims | No | Yes* | No |
+| Personal dashboard, notifications, and profile | No | Yes | Yes |
+| Approve, reject, or close reports | No | No | Yes |
+| Review claims and record item handovers | No | No | Yes |
+| Manage categories and users | No | No | Yes |
 
----
+`*` Student actions are subject to the business rules described above.
 
-## تست‌ها
+## Testing
 
-### تست دود خودکار (۸۸ بررسی)
+### Automated smoke tests
 
-اسکریپت `scripts/smoke-test.sh` کل گردش کار را با curl در حالت دمو SQLite آزمایش می‌کند:
+The `scripts/smoke-test.sh` script exercises the main application workflows using `curl` in SQLite demo mode.
+
+Start the application in one terminal:
 
 ```bash
-# 1. برنامه را در حالت دمو اجرا کنید
-cd CampusFind.Web
-Database__UseSqliteDemoMode=true dotnet run --urls http://127.0.0.1:5099 &
+cd CampusFind
+Database__UseSqliteDemoMode=true dotnet run --project CampusFind.Web --urls http://127.0.0.1:5099
+```
 
-# 2. در ترمینال دیگر
-cd ..
+Then, from another terminal, run:
+
+```bash
 bash scripts/smoke-test.sh
 ```
 
-خروجی مورد انتظار: `RESULTS: 88 passed, 0 failed`
+The documented expected result is:
 
-این تست‌ها ۱۲ سناریوی پذیرش، مسدودسازی‌های کسب‌وکار، امنیت (دسترسی غیرمجاز، Anti-Forgery)، رندر فارسی/RTL، تاریخ‌گیر شمسی، پیش‌نمایش خصوصی گزارش‌های منتشرنشده، CRUD دسته‌بندی‌ها و آپلود تصویر واقعی را پوشش می‌دهند.
-
-### بیلد بدون خطا و هشدار
-
-```bash
-dotnet build CampusFind.sln   # 0 Error, 0 Warning
+```text
+RESULTS: 88 passed, 0 failed
 ```
 
----
+The checks cover the acceptance scenarios, business-rule enforcement, authorization, anti-forgery validation, Persian/RTL rendering, the Jalali date selector, private previews of unpublished reports, category CRUD, and image uploads.
 
-## امنیت
+### Build
 
-- **Anti-Forgery**: فیلتر سراسری `AutoValidateAntiforgeryTokenAttribute` روی همه اکشن‌های ناامن (POST/PUT/DELETE) — درخواست بدون توکن با خطای 405 رد می‌شود.
-- **احراز هویت و نقش‌ها**: کوکی امن + قفل حساب بعد از ۵ ورود ناموفق (۱۰ دقیقه).
-- **کنترل دسترسی**: صفحات مدیریتی فقط با نقش «مدیر»؛ بررسی مالکیت در سرویس‌ها (نه فقط در UI).
-- **آپلود امن تصویر**: whitelist پسوند + تطبیق Content-Type + بررسی بایت‌های امضای فایل + نام فایل GUID + حذف امن از دیسک.
-- **اعتبارسنجی سمت سرور**: همه قوانین کسب‌وکار در سرویس‌ها اعمال می‌شوند؛ UI صرفاً لایه اول است.
-- **رمز عبور**: حداقل ۸ کاراکتر با حروف بزرگ/کوچک، رقم و کاراکتر ویژه (با پیام‌های فارسی).
+Build the solution with:
 
----
+```bash
+dotnet build CampusFind.sln
+```
 
-## عیب‌یابی
+The project notes report a clean build with no errors or warnings. Build results may vary depending on your local SDK and environment.
 
-| مشکل | راه‌حل |
+## Security Notes
+
+- **Anti-forgery protection:** Global `AutoValidateAntiforgeryTokenAttribute` validation is applied to unsafe MVC requests.
+- **Authentication:** ASP.NET Core Identity uses secure authentication cookies and account lockout after five failed login attempts (10-minute lockout).
+- **Authorization:** Administrative pages require the Admin role. Ownership and business-rule checks are enforced in services, not only in the UI.
+- **Image uploads:** File extensions, content types, and file signatures are checked. Files receive GUID-based names.
+- **Server-side validation:** Business rules are enforced by application services; client-side validation is an additional usability layer.
+- **Password policy:** Passwords require at least 8 characters, including uppercase and lowercase letters, a digit, and a special character.
+
+For security issues, please use the repository's GitHub issue tracker for non-sensitive reports. Do not publish details of an exploitable vulnerability in a public issue.
+
+## Troubleshooting
+
+| Problem | Suggested solution |
 |---|---|
-| خطای اتصال به SQL Server هنگام اجرا | رشته اتصال `ConnectionStrings:DefaultConnection` را در `appsettings.json` تنظیم کنید یا از حالت دمو SQLite استفاده کنید |
-| فونت فارسی یا آیکون‌ها لود نمی‌شوند | اتصال اینترنت برای CDN ها (Bootstrap RTL، وزیرمتن، jQuery و Chart.js) لازم است |
-| تاریخ در فرم ثبت گزارش خطای «در آینده» می‌دهد | مطمئن شوید ساعت سیستم درست است؛ تاریخ با انتخابگر شمسی (روز/ماه/سال) وارد و در پس‌زمینه به میلادی تبدیل می‌شود |
-| تغییرات مدل EF اعمال نمی‌شود | مهاجرت‌ها هنگام اجرا به‌طور خودکار اعمال می‌شوند؛ در حالت دمو فایل `CampusFindDemo.db` را حذف و دوباره اجرا کنید |
-| پیام‌های خطا انگلیسی می‌بینید | پیام‌های Identity فارسی‌سازی شده‌اند (`PersianIdentityErrorDescriber`)؛ اگر موردی دیدید، Issue ثبت کنید |
+| SQL Server connection fails on startup | Check `ConnectionStrings:DefaultConnection` in `CampusFind.Web/appsettings.json`, or use SQLite demo mode. |
+| Persian fonts or icons do not load | Check your internet connection; frontend assets are loaded from CDNs. |
+| A report date is rejected as being in the future | Check your system clock and enter the date using the Jalali date selector. |
+| EF Core model changes are not reflected | SQL Server migrations are applied at startup. In SQLite demo mode, delete the local `CampusFindDemo.db` file and restart to recreate the demo database. |
+| Identity error messages appear in English | Identity errors are localized through `PersianIdentityErrorDescriber`. If you find an untranslated message, please open an issue. |
+
+## License
+
+CampusFind is released under the [MIT License](LICENSE).
 
 ---
 
-## مجوز
-
-این پروژه تحت مجوز [MIT](LICENSE) منتشر شده است.
-
-ساخته‌شده با ❤️ برای جامعه‌های دانشگاهی فارسی‌زبان.
-
-</div>
+Built with care for university communities.
