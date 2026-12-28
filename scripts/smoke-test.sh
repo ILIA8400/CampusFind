@@ -4,6 +4,11 @@
 # Assertions match the Persian (fa) RTL user interface.
 set -u
 
+# Git for Windows curl may encode Persian arguments using the system code page.
+if [[ -x /c/Windows/System32/curl.exe ]]; then
+  curl() { /c/Windows/System32/curl.exe "$@"; }
+fi
+
 BASE="${CF_BASE:-http://127.0.0.1:5099}"
 JAR_ADMIN=/tmp/cf-admin.cookies
 JAR_STUDENT=/tmp/cf-student.cookies
@@ -101,7 +106,7 @@ check "wallet details shows claim CTA" "این وسیله مال شماست" "$(
 check "login prompt for anonymous" "ورود برای ثبت ادعا" "$(curl -s "$BASE/Items/Details/2")"
 check "404 handled" "این صفحه گم شده است" "$(curl -s "$BASE/Items/Details/9999")"
 check "closed item not public" "این صفحه گم شده است" "$(curl -s "$BASE/Items/Details/18")"
-check "jalali date rendering" "آذر" "$(curl -s "$BASE/Items/Details/2")"
+check "jalali date rendering" ' \(فروردین\|اردیبهشت\|خرداد\|تیر\|مرداد\|شهریور\|مهر\|آبان\|آذر\|دی\|بهمن\|اسفند\) ۱۴' "$(curl -s "$BASE/Items/Details/2")"
 
 echo "=== 4. Admin login and moderation ==="
 login "$JAR_ADMIN" "admin@campusfind.local" "Admin@12345"
@@ -161,7 +166,7 @@ check "claimant notified of return" "بازگردانده" "$(get "$JAR_STUDENT"
 
 echo "=== 9. Security checks ==="
 CODE=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR_ADMIN" -X POST "$BASE/Admin/Claims/Approve/99" --data "adminNote=x")
-check "admin POST without antiforgery token rejected (405)" "405" "$CODE"
+check "admin POST without antiforgery token rejected (400)" "400" "$CODE"
 ADMIN_URL_CODE=$(curl -s -o /dev/null -w "%{http_code}" -b "$JAR_STUDENT" "$BASE/Admin/Dashboard")
 check "student blocked from admin area (302)" "302" "$ADMIN_URL_CODE"
 REDIRECT=$(curl -s -o /dev/null -w "%{redirect_url}" -b "$JAR_STUDENT" "$BASE/Admin/Dashboard")
@@ -190,6 +195,20 @@ CODE=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/cf-new.cookies -c /tmp/cf-
 check "registration succeeds (302)" "302" "$CODE"
 check "new user reaches dashboard" "داشبورد شما" "$(get /tmp/cf-new.cookies /Dashboard)"
 check "new user has zero reports" "گزارشی وجود ندارد" "$(get /tmp/cf-new.cookies /Dashboard)"
+
+echo "=== Profile update in the same session ==="
+check "own student number is allowed" "true" "$(get /tmp/cf-new.cookies '/Account/CheckStudentNumber?studentNumber=401999999')"
+CODE=$(post_with_token /tmp/cf-new.cookies /Account/Profile /Account/Profile \
+  --data-urlencode 'FullName=نیلوفر آزمایشی' --data-urlencode 'StudentNumber=401999999')
+check "profile redirects after save" "302" "$CODE"
+check "profile persists new name" 'value="نیلوفر آزمایشی"' "$(get /tmp/cf-new.cookies /Account/Profile)"
+UPDATED_HOME=$(get /tmp/cf-new.cookies /)
+check "homepage header shows new first name" '>نیلوفر</span>' "$UPDATED_HOME"
+check "homepage menu shows new full name" '>نیلوفر آزمایشی</span>' "$UPDATED_HOME"
+CODE=$(post_with_token /tmp/cf-new.cookies /Account/Profile /Account/Profile \
+  --data-urlencode 'FullName=نام نامعتبر' --data-urlencode 'StudentNumber=STAFF-0001')
+check "duplicate student number returns form" "200" "$CODE"
+check "failed update preserves header" '>نیلوفر آزمایشی</span>' "$(get /tmp/cf-new.cookies /)"
 
 echo "=== 11. Create report flow ==="
 CREATE_PAGE=$(get /tmp/cf-new.cookies "/Items/Create")
@@ -253,14 +272,7 @@ CAT_HTML=$(get "$JAR_ADMIN" /Admin/Categories)
 check "new category listed" "لوازم آزمایشگاهی تست" "$CAT_HTML"
 # Extract the edit-modal id that belongs to the row of the new category
 # (the name appears before its own edit button inside the same <tr>).
-CAT_ID=$(python3 - "$CAT_HTML" <<'PYEOF'
-import re, sys
-html = sys.argv[1]
-pos = html.find('لوازم آزمایشگاهی تست')
-match = re.search(r'editCategoryModal-(\d+)', html[pos:]) if pos >= 0 else None
-print(match.group(1) if match else '')
-PYEOF
-)
+CAT_ID=$(echo "$CAT_HTML" | sed -n '/لوازم آزمایشگاهی تست/,$p' | grep -o 'editCategoryModal-[0-9]*' | head -1 | cut -d- -f2)
 if [ -z "$CAT_ID" ]; then
   echo "FAIL: could not locate new category id"; FAIL=$((FAIL + 1))
 fi
@@ -272,16 +284,9 @@ check "delete of used category redirected" "302" "$CODE"
 check "used category delete shows error" "قابل حذف نیست" "$(get "$JAR_ADMIN" /Admin/Categories)"
 
 echo "=== 17. Image upload ==="
-python3 - <<'PYEOF'
-import zlib, struct
-def chunk(t, d):
-    c = struct.pack('>I', len(d)) + t + d
-    return c + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
-ihdr = struct.pack('>IIBBBBB', 1, 1, 8, 2, 0, 0, 0)
-idat = zlib.compress(b'\x00\xff\x00\x00')
-png = b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', ihdr) + chunk(b'IDAT', idat) + chunk(b'IEND', b'')
-open('/tmp/test-upload.png', 'wb').write(png)
-PYEOF
+echo 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=' | base64 -d > /tmp/test-upload.png
+UPLOAD_FILE=$(realpath /tmp/test-upload.png)
+if command -v cygpath >/dev/null; then UPLOAD_FILE=$(cygpath -m "$UPLOAD_FILE"); fi
 CREATE_PAGE=$(get /tmp/cf-new.cookies "/Items/Create")
 TOKEN=$(echo "$CREATE_PAGE" | grep -o '__RequestVerificationToken[^>]*value="[^"]*"' | head -1 | sed 's/.*value="//;s/"$//')
 CODE=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/cf-new.cookies -c /tmp/cf-new.cookies -X POST "$BASE/Items/Create" \
@@ -292,7 +297,7 @@ CODE=$(curl -s -o /dev/null -w "%{http_code}" -b /tmp/cf-new.cookies -c /tmp/cf-
   -F "CategoryId=1" \
   -F "Location=کتابخانه مرکزی" \
   -F "EventDate=2026-11-26" \
-  -F "ImageFile=@/tmp/test-upload.png;type=image/png")
+  -F "ImageFile=@$UPLOAD_FILE;type=image/png")
 check "report with image created (302)" "302" "$CODE"
 MYR_HTML=$(get /tmp/cf-new.cookies /Items/MyReports)
 check "uploaded image referenced" "/uploads/items/" "$MYR_HTML"
@@ -307,6 +312,16 @@ else
   FAIL=$((FAIL + 1)); echo "FAIL: uploaded file stored on disk"
 fi
 
+OLD_IMAGE=$(echo "$MYR_HTML" | grep -o '/uploads/items/[0-9a-f]*\.png' | head -1)
+CODE=$(curl -s -o /dev/null -w '%{http_code}' -b /tmp/cf-new.cookies "$BASE/Items/Edit/20" \
+  -F "__RequestVerificationToken=$TOKEN" -F 'Id=20' -F 'Title=تصویر جایگزین' \
+  -F 'Description=گزارش آزمایشی برای بررسی جایگزینی عکس قبلی' -F 'Type=Found' \
+  -F 'CategoryId=1' -F 'Location=کتابخانه مرکزی' -F 'EventDate=2026-11-26' \
+  -F 'RemoveImage=true' -F "ImageFile=@$UPLOAD_FILE;type=image/png")
+check "replace photo redirects" '302' "$CODE"
+UPDATED_REPORTS=$(get /tmp/cf-new.cookies /Items/MyReports)
+check "replacement photo visible" '/uploads/items/' "$UPDATED_REPORTS"
+check_absent "old photo removed from report" "$OLD_IMAGE" "$UPDATED_REPORTS"
 echo ""
 echo "======================================"
 echo "RESULTS: $PASS passed, $FAIL failed"

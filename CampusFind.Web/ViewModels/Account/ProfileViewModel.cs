@@ -16,7 +16,7 @@ public class ProfileViewModel
 
     [Required(ErrorMessage = "لطفاً شماره دانشجویی خود را وارد کنید.")]
     [StringLength(20, ErrorMessage = "شماره دانشجویی باید حداکثر {1} کاراکتر باشد.")]
-    [Remote(action: "CheckStudentNumber", controller: "Account", HttpMethod = "GET", AdditionalFields = "Email",
+    [Remote(action: "CheckStudentNumber", controller: "Account", HttpMethod = "GET",
         ErrorMessage = "این شماره دانشجویی قبلاً ثبت شده است.")]
     [Display(Name = "شماره دانشجویی")]
     public string StudentNumber { get; set; } = string.Empty;

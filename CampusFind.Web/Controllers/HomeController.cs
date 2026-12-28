@@ -31,7 +31,9 @@ public class HomeController : Controller
     }
 
     /// <summary>Friendly error page for unhandled exceptions and HTTP status codes.</summary>
-    [HttpGet("/Home/Error")]
+    // Error middleware re-executes the original HTTP method, including POST.
+    [Route("/Home/Error")]
+    [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error(int? statusCode)
     {

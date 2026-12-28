@@ -194,12 +194,13 @@ public class ItemService : IItemService
         // - null means "remove the current image".
         var oldImage = existing.ImagePath;
         existing.ImagePath = item.ImagePath;
+        await _db.SaveChangesAsync();
+
         if (oldImage is not null && !string.Equals(oldImage, existing.ImagePath, StringComparison.OrdinalIgnoreCase))
         {
             _imageStorage.DeleteImage(oldImage);
         }
 
-        await _db.SaveChangesAsync();
         return ServiceResult.Ok();
     }
 

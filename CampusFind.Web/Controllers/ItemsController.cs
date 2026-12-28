@@ -241,6 +241,13 @@ public class ItemsController : Controller
             return NotFound();
         }
 
+        if (!ItemRules.CanUserModify(existing, CurrentUserId, IsAdmin))
+        {
+            return Forbid();
+        }
+
+        model.ImagePath = existing.ImagePath;
+
         if (model.CategoryId is int categoryId && !await _categories.ExistsAsync(categoryId))
         {
             ModelState.AddModelError(nameof(model.CategoryId), "لطفاً یک دسته‌بندی معتبر انتخاب کنید.");
@@ -271,15 +278,14 @@ public class ItemsController : Controller
             Type = model.Type!.Value,
             Location = model.Location,
             EventDate = model.EventDate!.Value.Date,
-            // A null image path with RemoveImage means "delete the current image";
-            // a null path without RemoveImage means "keep the current image".
-            ImagePath = model.RemoveImage ? null : newImagePath ?? existing.ImagePath
+            ImagePath = newImagePath ?? (model.RemoveImage ? null : existing.ImagePath)
         };
 
         var result = await _items.UpdateAsync(updated, CurrentUserId, IsAdmin);
 
         if (!result.Success)
         {
+            _imageStorage.DeleteImage(newImagePath);
             TempData["Error"] = result.Error;
             return RedirectToAction("MyReports", "Items");
         }

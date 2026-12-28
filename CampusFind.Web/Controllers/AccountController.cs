@@ -208,10 +208,20 @@ public class AccountController : Controller
         user.FullName = model.FullName.Trim();
         user.StudentNumber = studentNumber;
 
-        await _userManager.UpdateAsync(user);
+        var result = await _userManager.UpdateAsync(user);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
 
+            return View(model);
+        }
+
+        await _signInManager.RefreshSignInAsync(user);
         TempData["Success"] = "پروفایل شما به‌روزرسانی شد.";
-        return View(model);
+        return RedirectToAction(nameof(Profile));
     }
 
     // -----------------------------------------------------------------------
@@ -220,7 +230,7 @@ public class AccountController : Controller
 
     [HttpGet]
     [AllowAnonymous]
-    public async Task<IActionResult> CheckStudentNumber(string studentNumber, string? email)
+    public async Task<IActionResult> CheckStudentNumber(string studentNumber)
     {
         var normalized = studentNumber?.Trim();
         if (string.IsNullOrEmpty(normalized))
@@ -230,10 +240,10 @@ public class AccountController : Controller
 
         var query = _userManager.Users.Where(u => u.StudentNumber == normalized);
 
-        // On the profile page the current user's email is passed so their own number is allowed.
-        if (!string.IsNullOrEmpty(email))
+        var currentId = _userManager.GetUserId(User);
+        if (currentId is not null)
         {
-            query = query.Where(u => u.Email != email);
+            query = query.Where(u => u.Id != currentId);
         }
 
         var inUse = await query.AnyAsync();
